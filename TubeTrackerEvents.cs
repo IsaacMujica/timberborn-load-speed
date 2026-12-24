@@ -11,7 +11,7 @@ namespace LoadSpeed
 {
     // Every beaver and bot has a TubeTracker that registers itself on the EventBus for EntityInitializedEvent and
     // EntityDeletedEvent, so each of the save's ~75,000 entities is announced to every one of them (2,300 beavers on the
-    // large test save: ~170 million handler calls, about 30 s of dispatch). The handlers only act when the entity is a
+    // very large test save: ~170 million handler calls, about 30 s of dispatch). The handlers only act when the entity is a
     // tube. These prefixes keep the trackers in one list behind a single registered handler that does the tube test
     // once per event and then runs, for each tracker, exactly what TubeTracker.OnEntityInitialized/OnEntityDeleted do:
     // re-check its own cell when it is (not) in a tube. Trackers join and leave the list where they would have
@@ -20,8 +20,8 @@ namespace LoadSpeed
     {
         internal static bool Enabled = true, DeferInLoad = true, Verify;
         internal static long Events, Checks, Deferred, LoadRechecks, LoadMismatches;
-        // Big O audit 2026-12-22: during a world load every new tube made every tracker re-check (1.5 million calls on the
-        // large test save). Only ticks read the in-tube state (contamination, soaking, walker speed), and no tick runs inside
+        // During a world load every new tube made every tracker re-check (1.5 million calls on the
+        // very large test save). Only ticks read the in-tube state (contamination, soaking, walker speed), and no tick runs inside
         // the load, so while EntitiesLoader.LoadAndInitialize..SingletonLifecycleService.LoadAll runs the re-checks are
         // collected and every tracker re-checks once when LoadAll ends. -loadSpeedVerify keeps the game's re-checks and,
         // at the end, counts trackers whose stored state differs from a fresh check (0 means the single re-check is exact).

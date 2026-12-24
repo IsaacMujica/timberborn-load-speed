@@ -31,6 +31,7 @@ namespace LoadSpeed
             var window = Types.ByName("T3MP.Loading.NativeLoadProgressWindow");
             var progress = Types.ByName("T3MP.Loading.LoadProgress");
             var view = Types.ByName("T3MP.Loading.LoadProgress+View");
+            if (window == null && progress == null && view == null) { Debug.Log("[LoadSpeed] T3MP not installed; its loading bar fix stays off"); return; }
             if (window == null || progress == null || view == null) throw new InvalidOperationException("T3MP load progress not found");
             snapshot = AccessTools.Method(progress, "Snapshot") ?? throw new MissingMethodException("LoadProgress.Snapshot");
             viewWindow = AccessTools.Field(view, "GameWindow") ?? throw new MissingFieldException("View.GameWindow");

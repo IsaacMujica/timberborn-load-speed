@@ -9,7 +9,7 @@ namespace LoadSpeed
     // TimbermeshDescription MonoBehaviour that only stores the node's model name. The game reads it in one place: its
     // prefab optimizers (TimbermeshPrefabOptimizer and MergeMeshesByMaterialPrefabOptimizer), which run inside
     // PrefabOptimizationChain.ProcessPrefab on a private copy of the prefab. Entities are then cloned from that cached
-    // copy, so every placed object keeps one dead component per node: 1.8 million on a large test save. This postfix
+    // copy, so every placed object keeps one dead component per node: 1.8 million on a very large test save. This postfix
     // removes them from the optimized copy once the chain has finished with it, so clones never get them: less native
     // and managed memory and fewer components to clone during a load. The source prefabs keep theirs.
     internal static class ModelTagStrip

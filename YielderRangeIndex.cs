@@ -10,7 +10,7 @@ using UnityEngine;
 namespace LoadSpeed
 {
     // Every finished farm, gatherer and scavenger (InRangeYielders) is registered on the EventBus and
-    // hears about every object created: ~71 buildings x 82,000 objects at load on a large test save. Each call asks the
+    // hears about every object created: ~71 buildings x 82,000 objects at load on a very large test save. Each call asks the
     // building's retriever for a yielder (a GetComponent) and tests it against the building's range.
     // Here the buildings are kept behind one listener. Their ranges (BuildingTerrainRange._range, copied each time the
     // game recomputes it in UpdateRange) are filed by cell. For each new object, each known retriever type is asked once;
@@ -75,6 +75,7 @@ namespace LoadSpeed
         internal static void ClearScene()
         {
             Yielding.Clear();
+            Candidates.Clear(); Chosen.Clear(); // per-use temporaries
             Entries.Clear(); ByYielders.Clear(); ByRange.Clear(); ByCell.Clear(); FirstOfType.Clear();
             registeredOn = null; nextSeq = 0; Events = Calls = Skipped = Mismatches = 0;
         }
@@ -144,7 +145,7 @@ namespace LoadSpeed
         private static readonly HashSet<Type> Yielding = new HashSet<Type>();
 
         // The game's OnEntityInitialized returns at once when its retriever finds no yielder (it does not even read the range),
-        // so a known-type building is skipped whenever its type finds none, dirty range or not (Big O audit, 2026-12-22).
+        // so a known-type building is skipped whenever its type finds none, dirty range or not.
         private static void Initialized(EntityInitializedEvent e)
         {
             ++Events;

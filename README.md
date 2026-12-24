@@ -9,10 +9,10 @@ Load Speed is a Timberborn mod that makes big saves load faster. You get the sam
 ## What it does for players
 
 - Big saves load much faster: a save with 1,557 beavers and bots went from about 175 s to 61 s. Small saves gain less.
-- Loading uses less memory on big saves.
+- Loading uses less memory on big saves: in our test with a very large city, the peak fell from about 23 GB with version 0.14.0 to about 17 GB with 0.17.8.
 - Saving pauses the game only briefly, because the file is written in the background.
 - The loading bar stays visible while you wait.
-- Several popular mods load faster too.
+- Many of the fixes work for every mod and every building, and several popular mods have fixes of their own.
 
 ## Requirements
 
@@ -24,7 +24,7 @@ It is safe to add to or remove from an existing save, because it changes nothing
 
 ## How it works
 
-This describes version 0.14.0. All measurements were taken on one PC, with Timberborn 1.1.2.9. Time is the wall time of T3MP's LoadAll step on fresh game starts. Your gain depends on the save: mostly on how many paths, power buildings, construction sites and plants it has.
+This describes version 0.17.8. All measurements were taken on one PC (Ryzen 7 7800X3D, 64 GB of RAM, RTX 4070 Ti SUPER), with Timberborn 1.1.2.9. Time is the wall time of T3MP's LoadAll step on fresh game starts. Your gain depends on the save: mostly on how many paths, power buildings, construction sites and plants it has.
 
 The first test save is a Folktails settlement with 1,557 beavers and bots, 73 power networks and 82,347 objects, running T3MP and about 20 other mods. Each row below is its own pair of fresh starts, without and with that fix, so the rows don't chain exactly.
 
@@ -39,7 +39,22 @@ The first test save is a Folktails settlement with 1,557 beavers and bots, 73 po
 
 In total, about 175 s down to 61 s on that save. A normal start with 0.6.0 loaded in 59.1 s. Peak memory during the load dropped from 21.7 GB to 19.2 GB with 0.2.0.
 
-The second test save is an Iron Teeth settlement with 2,300 beavers and over 150 mods. These are single runs, not pairs: 383.7 s with 0.8.1 and 159.5 s with 0.14.0.
+The second test save is a very large Iron Teeth city: about 2,300 beavers, over 150 mods, about 74,500 objects and more than 45,000 levees, with T3MP installed. It is far bigger than most saves, so don't expect the same gain on yours.
+
+| Second save | Load time | Peak memory during the load |
+|---|---|---|
+| 0.8.1 | 383.7 s (one start) | not compared |
+| 0.14.0 | 159.5 s (one start) | 22.7 GB (one start, separate run) |
+| 0.17.8, "Fewer memory clean-ups while loading" off | 164 s (162.8 and 165.5) | about 16.3 GB |
+| 0.17.8, all default settings | 145 s (145.3 and 144.5) | about 17.4 GB |
+
+The two 0.17.8 rows are fresh starts that differ only in that one setting. T3MP's own control of the clean-ups was not running in either, as on a PC with less than 24 GB of free memory. The older rows come from other days, so compare them with care. All of these compare versions of Load Speed with each other, not with the game without the mod.
+
+### What we have not measured
+
+- Everything above comes from one PC. Small saves gain less.
+- The effect of 0.17.8 on FPS while you play is not measured yet.
+- The very large city still uses 13 to 14 GB after loading. A PC with 16 GB of RAM will probably struggle with a city that size, and we have not tested it.
 
 ### Power networks
 The stock game rebuilds a power network node by node every time two networks join, which grows roughly with the cube of the network size. Load Speed counts nodes in constant time and joins the smaller network into the larger one.
@@ -65,8 +80,33 @@ Farms and gatherers only hear about new objects inside their range. All beavers 
 ### Building models and previews
 Buildings pick their final model once after the load, instead of again for every neighbour. Placement and planting previews are made when you first use them.
 
+### Fixes for any mod and building
+These were added after 0.14.0 and don't depend on which mods you use:
+
+- The list of who gets each game event is kept ready, in the same order.
+- Plain file names are compared letter by letter instead of with language rules.
+- The local time is worked out without looking up the time zone on every call.
+- The fields of each kind of blueprint are looked up once instead of for every blueprint.
+- Parts of a building or beaver are found by comparing part types directly.
+- Pictures that mods make while loading get a simple outline instead of a traced one.
+- The numbers in model files are read in one step.
+- Building parts that start hidden are left out of each copy and added when something shows them.
+
+### Fewer memory clean-ups while loading
+The game stops for seconds each time it cleans up memory, and on a big save this can happen dozens of times in one load. While a save loads, Load Speed runs these clean-ups itself, after at least 1 GB of new memory, or sooner when the PC is low on memory. In the table above, this saves about 19 s and costs about 1 GB of peak memory. Normal clean-ups come back when the load ends.
+
 ### Less memory
-Placed objects drop a model-name tag that only the game's model optimizer reads. Levees, walls and covers built on Bobingabout's shape system create only the joined shape they show, and make another when a neighbour changes. On the second save, which has more than 45,000 levees, this lowered peak memory from about 45 GB to about 40 GB (single run). Most saves gain much less. In the same save, 300 buildings' shapes and 5,000 buildings' colours matched the stock result.
+- **Made when needed:** joined shapes of levees, walls and covers built on Bobingabout's shape system, path and tubeway models, construction stages of finished buildings, status icons, train track signs and markers, and the map copy used for placement previews.
+- **Kept once instead of several times:** leftover copies of building models, path links of buildings, and parts of the path network that are the same in all three of the game's copies.
+- **Kept smaller:** blueprint text is compressed, path links are packed, and the block map leaves out the empty layers above your highest building.
+- **Read back when something asks for it:** model files and pictures from mods are read again from disk, and finished models from the graphics card. Compressed pictures and models from asset bundles are kept in a temporary file, which is deleted when the game closes.
+- **Given back to Windows:** after the load, memory that the game reserved but no longer uses is returned once. This may take a few seconds.
+- Placed objects drop a model-name tag that only the game's model optimizer reads.
+
+If a self-check of a picture or model fails, that fix stops for the session and the original stays in memory.
+
+### Loading a save again without closing the game
+The game and other mods can keep parts of the previous city in memory. Load Speed releases the previous city's interface and removes its objects from other mods' lists, objects and links. Part of the previous city can still stay until you close the game, so close the game first if memory is short.
 
 ### Saving
 Saves from the save box and queued autosaves are written in the background, so the game pauses only while it collects the world. The save contents are the same.
@@ -79,16 +119,19 @@ After each load, Load Speed writes one power-network summary line to Player.log,
 
 ## Settings and launch options
 
-In the main menu, open **Mods** and click the gear next to Load Speed. Each fix has its own switch, and all of them are on by default. A change applies from the next game start, and the loaded settlement is the same either way. The fixes for other mods have their own switches too.
+In the main menu, open **Mods** and click the gear next to Load Speed. Each fix has its own switch. All of them are on by default except **Working set trimmed once after load** and **Previous world emptied on reload**, which are experiments. A change applies from the next game start, and the loaded settlement is the same either way. The fixes for other mods have their own switches too.
 
-If something looks wrong, first turn off the switch that matches it: **Joined shapes made when needed** for levees and walls, or **Saves written in the background** for saving.
+If something looks wrong, first turn off the switch that matches it: **Joined shapes made when needed** for levees and walls, **Saves written in the background** for saving, or **Any building: hidden parts made when shown** for a missing part of a building.
 
 The launch option `-loadSpeedVerify` (Steam: Properties > Launch options) checks the fixes against the game's own results and writes any mismatch to Player.log. It is slower and only meant for checking.
 
 ## Works with other mods
 
-- Tested with More More More Performance (T3MP) 1.2.6: both stay active.
+- Works alongside More More More Performance (T3MP): both stay active. During a load, Load Speed controls the memory clean-ups, so T3MP's own control does not run. To use T3MP's, turn off **Fewer memory clean-ups while loading** in Mod Settings.
+- T3MP's control can be the better choice on a PC with plenty of memory. With 24 GB or more free, it loaded the second test save in 124.5 s, but memory peaked at 26.4 GB (one start).
 - Slow load steps are also fixed for Flat Banner, Building Decal, TimberPhysics, Japanese Buttress, Bobingabout's mods, More Mod Logs and T3MP. Without those mods, these fixes do nothing.
+- The fixes for Flat Banner and TimberPhysics let those mods' own code run and only give it less to go through.
+- TimberShine's working data for the landscape is freed once the landscape stands.
 
 ## Build it yourself
 
@@ -112,9 +155,8 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 
 ## About
 
-- Version described: 0.14.0. The version history is in the Workshop page's Change Notes.
-- `FlatBannerIndex.cs` and `TerrainColliderChunks.cs` are newer than the released 0.14.0. They now let Flat Banner's and TimberPhysics' own methods run and only give them less to go through.
-- The comments, the build paths and the self-check behind `-loadSpeedVerify` also differ from the released build.
+- Version described: 0.17.8. The version history is in the Workshop page's Change Notes.
+- The code is the released 0.17.8 source, except for one small helper in `LoadSpeed.cs` that is written differently here. It only runs with `-loadSpeedVerify`.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
 - Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.

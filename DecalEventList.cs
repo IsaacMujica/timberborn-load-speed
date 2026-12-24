@@ -8,7 +8,7 @@ namespace LoadSpeed
 {
     // Every BuildingDecal component subscribes to BuildingDecalProvider.OnDecalsReloaded in Awake. A field-like
     // event re-copies the whole invocation list on each += (Delegate.Combine), so n decals cost O(n^2): 7 s of the
-    // large test save load. These prefixes keep the handlers in a List instead and leave one dispatcher in the event field,
+    // very large test load. These prefixes keep the handlers in a List instead and leave one dispatcher in the event field,
     // which calls them in subscription order and stops at the first exception, as the multicast delegate does.
     // -= removes the last equal handler, as Delegate.Remove does. The only raise site reads the field and invokes it.
     internal static class DecalEventList

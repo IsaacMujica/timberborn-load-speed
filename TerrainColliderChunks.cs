@@ -9,7 +9,7 @@ namespace LoadSpeed
     // its math. Only the object the collider is added to changes during that call: the prefix points the service's
     // _rootObject at a child of the root that holds at most ChunkSize colliders, and the finalizer puts the root back.
     // Adding colliders to one object makes physics rebuild that object's shape list each time, which is what made the
-    // load of a very big save take 23-28 s; the chunks keep each rebuild small.
+    // very large test load take 23-28 s; the chunks keep each rebuild small.
     internal static class TerrainColliderChunks
     {
         internal static bool Enabled = true;

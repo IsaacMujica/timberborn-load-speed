@@ -10,7 +10,7 @@ namespace LoadSpeed
 {
     // Japanese Buttress (Titan.JapaneseButtress) registers every ButtressCovers on the EventBus for block set,
     // unset, finished and unfinished events, so each of the ~75,000 blocks placed during a load is announced to every
-    // buttress, and each one computes two wall cells to learn the block is not next to it (9-10 s on a large test save).
+    // buttress, and each one computes two wall cells to learn the block is not next to it (9-10 s on a very large test save).
     // ButtressCovers.Changed(other, ignore) only acts when the other block's wall cell is within one cell of its own on
     // every axis. Here the buttresses sit in an index by their own wall cell (fixed once placed: they register in
     // PostInitializeEntity), one listener computes the event block's wall cell once, and calls the mod's own Changed

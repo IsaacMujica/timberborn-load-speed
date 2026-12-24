@@ -27,11 +27,12 @@ namespace LoadSpeed
             // A fix runs when its Mod Settings switch is on (default) and no -loadSpeedNo... flag turns it off.
             Types.Enabled = LoadSpeedSettings.Stored("TypeCache") && !args.Contains("-loadSpeedNoTypeCache");
             Types.Verify = args.Contains("-loadSpeedVerify");
+            Install("type lookups remembered (enabled=" + Types.Enabled + ")", null, () => { }); // nothing to patch: Types reads the switch itself
             GraphCountPatch.Enabled = LoadSpeedSettings.Stored("GraphCount") && !args.Contains("-loadSpeedNoGraphCount");
             PathChildIndex.Verify = args.Contains("-loadSpeedVerify");
             TerrainBlockers.Verify = PathChildIndex.Verify;
-            LazyToolPreviews.Verify = PathChildIndex.Verify && !args.Contains("-loadSpeedVerifyNoToolPreviews"); // building every preview ran out of memory on a large test save
-            FlatBannerIndex.Verify = PathChildIndex.Verify;
+            LazyToolPreviews.Verify = PathChildIndex.Verify && !args.Contains("-loadSpeedVerifyNoToolPreviews"); // building every preview ran out of memory on a very large test save
+            FlatBannerIndex.Verify = PathChildIndex.Verify || args.Contains("-loadSpeedVerifyFlatBanner");
             TerrainColliderChunks.Enabled = LoadSpeedSettings.Stored("TerrainColliders") && !args.Contains("-loadSpeedNoTerrainColliders");
             DecalEventList.Enabled = LoadSpeedSettings.Stored("DecalEvent") && !args.Contains("-loadSpeedNoDecalEvent");
             MergeableDefer.Buildings = LoadSpeedSettings.Stored("BuildingModelDefer") && !args.Contains("-loadSpeedNoBuildingModelDefer");
@@ -46,6 +47,18 @@ namespace LoadSpeed
             AsyncSave.Enabled = LoadSpeedSettings.Stored("AsyncSave") && !args.Contains("-loadSpeedNoAsyncSave");
             AsyncSave.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedSaveBench");
             MoreModLogsClock.Enabled = LoadSpeedSettings.Stored("MoreModLogsClock") && !args.Contains("-loadSpeedNoMoreModLogsClock");
+            // 0.17.0: fixes that work for every mod, each on its own switch.
+            EventDispatch.Enabled = LoadSpeedSettings.Stored("EventDispatch") && !args.Contains("-loadSpeedNoEventDispatch");
+            EventDispatch.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedVerifyGeneral");
+            TextPrefix.Enabled = LoadSpeedSettings.Stored("TextPrefix") && !args.Contains("-loadSpeedNoTextPrefix");
+            TextPrefix.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedVerifyGeneral");
+            LocalClock.Enabled = LoadSpeedSettings.Stored("LocalClock") && !args.Contains("-loadSpeedNoLocalClock");
+            LocalClock.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedVerifyGeneral");
+            BlueprintProperties.Enabled = LoadSpeedSettings.Stored("BlueprintProperties") && !args.Contains("-loadSpeedNoBlueprintProperties");
+            BlueprintProperties.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedVerifyGeneral");
+            ComponentLookup.Enabled = LoadSpeedSettings.Stored("ComponentLookup") && !args.Contains("-loadSpeedNoComponentLookup");
+            SpriteOutlines.Enabled = LoadSpeedSettings.Stored("SpriteOutlines") && !args.Contains("-loadSpeedNoSpriteOutlines");
+            ModelNumbers.Enabled = LoadSpeedSettings.Stored("ModelNumbers") && !args.Contains("-loadSpeedNoModelNumbers");
             T3mpWrapperCache.Enabled = LoadSpeedSettings.Stored("T3mpWrapperCache") && !args.Contains("-loadSpeedNoT3mpWrapperCache");
             OrdinalAssetPaths.Enabled = args.Contains("-loadSpeedOrdinalAssetPaths"); // 2026-12-21 17:11: patching the closed iterator broke the shared generic code (InvalidCastException in AssetLoader, 0/7); off until redone
             OrdinalAssetPaths.Verify = args.Contains("-loadSpeedVerify");
@@ -55,13 +68,50 @@ namespace LoadSpeed
             TubeTrackerEvents.DeferInLoad = !args.Contains("-loadSpeedNoTubeLoadDefer");
             TubeTrackerEvents.Verify = args.Contains("-loadSpeedVerify");
             EventCensus.Enabled = args.Contains("-loadSpeedEventCensus");
+            TrackSigns.Enabled = LoadSpeedSettings.Stored("TrackSigns") && !args.Contains("-loadSpeedNoTrackSigns");
             SlimVariants.Enabled = LoadSpeedSettings.Stored("SlimVariants") && !args.Contains("-loadSpeedNoSlimVariants");
+            SlimVariants.Unfinished = LoadSpeedSettings.Stored("LazyUnfinished") && !args.Contains("-loadSpeedNoLazyUnfinished");
+            SlimVariants.FirstShape = SlimVariants.Enabled && !args.Contains("-loadSpeedNoSlimFirstShape");
+            SlimVariants.ShapeRoots = LoadSpeedSettings.Stored("ShapeRoots") && !args.Contains("-loadSpeedNoShapeRoots");
             SlimVariants.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedVerifySlimVariants");
+            SlimVariants.HiddenParts = LoadSpeedSettings.Stored("HiddenParts") && !args.Contains("-loadSpeedNoHiddenParts");
+            ViewFill.Enabled = SlimVariants.Enabled && LoadSpeedSettings.Stored("ViewFill") && !args.Contains("-loadSpeedNoViewFill");
+            LazyStatusIcons.Enabled = LoadSpeedSettings.Stored("LazyStatusIcons") && !args.Contains("-loadSpeedNoLazyStatusIcons");
+            NavMeshLists.Enabled = LoadSpeedSettings.Stored("NavMeshLists") && !args.Contains("-loadSpeedNoNavMeshLists");
+            NavMeshLists.Pack = LoadSpeedSettings.Stored("NavMeshPack") && !args.Contains("-loadSpeedNoNavMeshPack");
+            NavMeshLists.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedVerifyNavMeshLists");
+            NavShare.Enabled = LoadSpeedSettings.Stored("NavShare") && !args.Contains("-loadSpeedNoNavShare");
+            NavShare.Verify = args.Contains("-loadSpeedVerifyNavShare");
+            BlueprintText.Enabled = LoadSpeedSettings.Stored("BlueprintText") && !args.Contains("-loadSpeedNoBlueprintText");
+            HeapGiveBack.Enabled = LoadSpeedSettings.Stored("HeapGiveBack") && !args.Contains("-loadSpeedNoHeapGiveBack");
+            UnityGiveBack.Enabled = LoadSpeedSettings.Stored("UnityGiveBack") && !args.Contains("-loadSpeedNoUnityGiveBack");
+            TextureCopies.Enabled = LoadSpeedSettings.Stored("TextureCopies") && !args.Contains("-loadSpeedNoTextureCopies");
+            FinalMeshes.Enabled = LoadSpeedSettings.Stored("FinalMeshes") && !args.Contains("-loadSpeedNoFinalMeshes");
+            BundleTextures.Enabled = LoadSpeedSettings.Stored("BundleTextures") && !args.Contains("-loadSpeedNoBundleTextures");
+            BundleModels.Enabled = LoadSpeedSettings.Stored("BundleModels") && !args.Contains("-loadSpeedNoBundleModels");
+            TrackMarkers.Enabled = LoadSpeedSettings.Stored("TrackMarkers") && !args.Contains("-loadSpeedNoTrackMarkers");
+            OutlandLists.Enabled = LoadSpeedSettings.Stored("OutlandLists") && !args.Contains("-loadSpeedNoOutlandLists");
+            TrimAfterLoad.Enabled = (args.Contains("-loadSpeedTrimAfterLoad") || LoadSpeedSettings.StoredOff("TrimAfterLoad")) && !args.Contains("-loadSpeedNoTrimAfterLoad");
+            FreeOldCity.Enabled = LoadSpeedSettings.Stored("FreeOldCity") && !args.Contains("-loadSpeedNoFreeOldCity");
+            OldCityLists.Enabled = LoadSpeedSettings.Stored("OldCityLists") && !args.Contains("-loadSpeedNoOldCityLists");
+            LoadCollections.Enabled = LoadSpeedSettings.Stored("LoadCollections") && !args.Contains("-loadSpeedNoLoadCollections");
+            foreach (var arg in args) if (arg.StartsWith("-loadSpeedRoomyMB=", StringComparison.Ordinal) && long.TryParse(arg.Substring(18), out var roomy)) LoadCollections.RoomyLimitMB = roomy;
+            OldCityLists.Deep = LoadSpeedSettings.Stored("OldCityDeep") && !args.Contains("-loadSpeedNoOldCityDeep");
+            OldCityLists.Statics = LoadSpeedSettings.Stored("OldCityStatics") && !args.Contains("-loadSpeedNoOldCityStatics");
+            EmptyOldCity.OnFile = args.Contains("-loadSpeedEmptyOldCityOnFile");
+            EmptyOldCity.Enabled = (args.Contains("-loadSpeedEmptyOldCity") || EmptyOldCity.OnFile || LoadSpeedSettings.StoredOff("EmptyOldCity")) && !args.Contains("-loadSpeedNoEmptyOldCity");
             ModelTagStrip.Enabled = LoadSpeedSettings.Stored("ModelTagStrip") && !args.Contains("-loadSpeedNoModelTagStrip");
+            MeshCopies.Enabled = LoadSpeedSettings.Stored("MeshCopies") && !args.Contains("-loadSpeedNoMeshCopies");
+            ModelFiles.Enabled = LoadSpeedSettings.Stored("ModelFiles") && !args.Contains("-loadSpeedNoModelFiles"); ModelFiles.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedVerifyModelFiles");
+            MapArrays.Preview = LoadSpeedSettings.Stored("PreviewMap") && !args.Contains("-loadSpeedNoPreviewMap");
+            MapArrays.Trim = LoadSpeedSettings.Stored("TrimMap") && !args.Contains("-loadSpeedNoTrimMap");
+            MapArrays.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedVerifyMapArrays");
             FlatBannerIndex.Enabled = LoadSpeedSettings.Stored("FlatBannerIndex") && !args.Contains("-loadSpeedNoFlatBannerIndex");
             TerrainBlockers.Enabled = LoadSpeedSettings.Stored("TerrainBlockers") && !args.Contains("-loadSpeedNoTerrainBlockers");
             PathTemplates.Enabled = LoadSpeedSettings.Stored("PathTemplate") && !args.Contains("-loadSpeedNoPathTemplate");
             Install("path variants hidden in templates (enabled=" + PathTemplates.Enabled + ")", null, () => PathTemplates.Install(harmony));
+            LazyPathModels.Enabled = LoadSpeedSettings.Stored("LazyPathModels") && !args.Contains("-loadSpeedNoLazyPathModels");
+            Install("path and tube models made when shown (enabled=" + LazyPathModels.Enabled + ")", null, () => LazyPathModels.Install(harmony));
             NaturalTemplates.Enabled = LoadSpeedSettings.Stored("NaturalTemplate") && !args.Contains("-loadSpeedNoNaturalTemplate");
             Install("plant lifecycle models hidden in templates (enabled=" + NaturalTemplates.Enabled + ")", null, () => NaturalTemplates.Install(harmony));
             ColliderTemplates.Enabled = LoadSpeedSettings.Stored("ColliderTemplate") && !args.Contains("-loadSpeedNoColliderTemplate");
@@ -72,12 +122,20 @@ namespace LoadSpeed
             Install("ordinal path test in mod asset providers (enabled=" + OrdinalAssetPaths.Enabled + ")", null, () => OrdinalAssetPaths.Install(harmony));
             Install("building-tool previews made on first use (enabled=" + LazyToolPreviews.Enabled + ")", null, () => LazyToolPreviews.Install(harmony));
             LoadBar.Enabled = LoadSpeedSettings.Stored("LoadBar") && !args.Contains("-loadSpeedNoLoadBar");
+            // Installed early: the component index is made while the first save loads, before the scene-loaded block runs.
+            Install("component type index with reference comparison (enabled=" + ComponentLookup.Enabled + ")", null, () => { if (ComponentLookup.Enabled) ComponentLookup.Install(harmony); });
             // T3MP starts after this mod, so its loading bar is replaced once the first scene (main menu) has loaded.
             UnityEngine.Events.UnityAction<UnityEngine.SceneManagement.Scene, UnityEngine.SceneManagement.LoadSceneMode> once = null;
             once = (_, __) =>
             {
                 UnityEngine.SceneManagement.SceneManager.sceneLoaded -= once;
                 // Other mods' types exist once every mod has started, which is true by the first scene.
+                Install("event listeners cached per event type (enabled=" + EventDispatch.Enabled + ")", null, () => { if (EventDispatch.Enabled) EventDispatch.Install(harmony); });
+                Install("Text StartsWith checks answered without culture lookup for plain text (enabled=" + TextPrefix.Enabled + ")", null, () => { if (TextPrefix.Enabled) TextPrefix.Install(harmony); });
+                Install("local clock read once per second (enabled=" + LocalClock.Enabled + ")", null, () => { if (LocalClock.Enabled) LocalClock.Install(harmony); });
+                Install("blueprint serialized property lists kept (enabled=" + BlueprintProperties.Enabled + ")", null, () => { if (BlueprintProperties.Enabled) BlueprintProperties.Install(harmony); });
+                Install("pictures made by mods get a simple rectangle instead of a traced outline (enabled=" + SpriteOutlines.Enabled + ")", null, () => { if (SpriteOutlines.Enabled) SpriteOutlines.Install(harmony); });
+                Install("model numbers read directly (enabled=" + ModelNumbers.Enabled + ")", null, () => { if (ModelNumbers.Enabled) ModelNumbers.Install(harmony); });
                 Install("Bobingabout dynamic model child names read once per model (enabled=" + DynamicModelNames.Enabled + ")", null, () => DynamicModelNames.Install(harmony));
                 Install("farms and gatherers told only about objects in their range (enabled=" + YielderRangeIndex.Enabled + ")", null, () => YielderRangeIndex.Install(harmony));
                 Install("planting previews built when first shown (enabled=" + LazyPlantingPreviews.Enabled + ")", null, () => LazyPlantingPreviews.Install(harmony));
@@ -90,14 +148,38 @@ namespace LoadSpeed
                 Install("Bobingabout mergeable models (enabled=" + MergeableDefer.Enabled + ") and building model visibility (enabled=" + MergeableDefer.Buildings + ") set once after load", null, () => MergeableDefer.Install(harmony));
                 Install("Japanese Buttress events only for nearby buttresses (enabled=" + ButtressEvents.Enabled + ")", null, () => ButtressEvents.Install(harmony));
                 Install("event subscriber census (enabled=" + EventCensus.Enabled + ")", null, () => EventCensus.Install(harmony));
-                Install("hidden shape variants left out of templates (enabled=" + SlimVariants.Enabled + ")", null, () => SlimVariants.Install(harmony));
+                Install("hidden shape variants left out of templates (enabled=" + SlimVariants.Enabled + "), hidden parts of any building (enabled=" + SlimVariants.HiddenParts + "), empty shape holders left out (enabled=" + SlimVariants.ShapeRoots + ") and construction models made when shown (enabled=" + SlimVariants.Unfinished + ")", null, () => SlimVariants.Install(harmony));
+                Install("train track signs made when used (enabled=" + TrackSigns.Enabled + ")", null, () => TrackSigns.Install(harmony));
+                Install("joined shapes made when first in view (enabled=" + ViewFill.Enabled + ")", null, () => ViewFill.Install(harmony));
+                Install("status icons made when first shown (enabled=" + LazyStatusIcons.Enabled + ")", null, () => LazyStatusIcons.Install(harmony));
+                Install("navigation change lists kept once per building (enabled=" + NavMeshLists.Enabled + ") and packed (enabled=" + (NavMeshLists.Enabled && NavMeshLists.Pack) + ")", null, () => NavMeshLists.Install(harmony));
                 Install("model name tags dropped from optimized prefabs (enabled=" + ModelTagStrip.Enabled + ")", null, () => ModelTagStrip.Install(harmony));
                 Install("one tube listener for all beavers' tube trackers (enabled=" + TubeTrackerEvents.Enabled + ")", null, () => TubeTrackerEvents.Install(harmony));
                 Install("Flat Banner checks over a cell index during batch load (enabled=" + FlatBannerIndex.Enabled + ")", null, () => FlatBannerIndex.Install(harmony));
                 Install("loading bar under the loading label, visible without focus (enabled=" + LoadBar.Enabled + ")", null, () => LoadBar.Install(harmony));
+                Install("train track markers made when shown (enabled=" + TrackMarkers.Enabled + ")", null, () => TrackMarkers.Install(harmony));
+                Install("TimberShine landscape data freed once the landscape stands (enabled=" + OutlandLists.Enabled + ")", null, () => OutlandLists.Install(harmony));
+                Install("TimberShine landscape meshes freed after load (enabled=" + FinalMeshes.Enabled + ")", null, () => FinalMeshes.InstallLandscape(harmony));
             };
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += once;
             Install("terrain-blocker event lookup (enabled=" + TerrainBlockers.Enabled + ")", null, () => TerrainBlockers.Install(harmony));
+            Install("leftover model meshes removed after import (enabled=" + MeshCopies.Enabled + ")", null, () => MeshCopies.Install(harmony));
+            Install("model files read when needed (enabled=" + ModelFiles.Enabled + ")", null, () => ModelFiles.Install(harmony));
+            Install("placement preview map made at the first preview (enabled=" + MapArrays.Preview + ")", null, () => MapArrays.InstallPreview(harmony));
+            Install("map block array without its empty upper layers (enabled=" + MapArrays.Trim + ")", null, () => MapArrays.InstallTrim(harmony));
+            Install("path data of the three navigation copies shared after load (enabled=" + NavShare.Enabled + ")", null, () => NavShare.Install(harmony));
+            Install("blueprint text packed after load and unpacked on read (enabled=" + BlueprintText.Enabled + ")", null, () => BlueprintText.Install(harmony));
+            Install("empty heap memory given back to Windows once after load (enabled=" + HeapGiveBack.Enabled + ")", null, () => HeapGiveBack.Install(harmony));
+            Install("mod picture copies freed after load and read again when needed (enabled=" + TextureCopies.Enabled + ")", null, () => TextureCopies.Install(harmony));
+            Install("CPU copies of finished models freed after load and read from the graphics card when needed (enabled=" + FinalMeshes.Enabled + ")", null, () => FinalMeshes.Install(harmony));
+            Install("bundle textures freed after load and read back from a temporary file when needed (enabled=" + BundleTextures.Enabled + ")", null, () => BundleTextures.Install(harmony));
+            Install("bundle models parked in a temporary file after load and read back when needed (enabled=" + BundleModels.Enabled + ")", null, () => BundleModels.Install(harmony));
+            Install("empty Unity memory given back to Windows once after load (enabled=" + UnityGiveBack.Enabled + ")", null, () => UnityGiveBack.Install(harmony));
+            Install("working set trimmed once after load (enabled=" + TrimAfterLoad.Enabled + ")", null, () => TrimAfterLoad.Install(harmony));
+            Install("previous world's UI drained at load start, load end and before the heap give-back (enabled=" + FreeOldCity.Enabled + ")", null, () => FreeOldCity.Install(harmony));
+            Install("previous city's objects dropped from other mods' lists at load start deep=" + OldCityLists.Deep + " statics=" + OldCityLists.Statics + " (enabled=" + OldCityLists.Enabled + ")", null, () => OldCityLists.Install(harmony));
+            Install("fewer memory clean-ups during a load (budgetMB=" + LoadCollections.BudgetMB + ") (enabled=" + LoadCollections.Enabled + ")", null, () => LoadCollections.Install(harmony));
+            Install("previous world's game services emptied after a reload when the world is still alive (enabled=" + EmptyOldCity.Enabled + ")", null, () => EmptyOldCity.Install(harmony));
             // Every static that points into a world is dropped when a scene unloads, so no reload keeps the old world alive.
             UnityEngine.SceneManagement.SceneManager.sceneUnloaded += _ => ClearSceneState();
             var check = new GameObject("LoadSpeed graph check");
@@ -126,6 +208,8 @@ namespace LoadSpeed
         {
             GraphCountPatch.Registry = null;
             GraphCheck.Reported = null;
+            GraphUnion.ClearScene();
+            PathChildIndex.ClearScene();
             TerrainBlockers.ClearScene();
             PathTemplates.ClearScene();
             StageTemplates.ClearScene();
@@ -136,13 +220,34 @@ namespace LoadSpeed
             TerrainColliderChunks.ClearScene();
             TubeTrackerEvents.ClearScene();
             ModelTagStrip.ClearScene();
+            MeshCopies.ClearScene();
             SlimVariants.ClearScene();
+            TrackSigns.ClearScene();
+            ViewFill.ClearScene();
+            LazyStatusIcons.ClearScene();
+            NavMeshLists.ClearScene();
+            NavShare.ClearScene();
+            BlueprintText.ClearScene();
             ButtressEvents.ClearScene();
             YielderRangeIndex.ClearScene();
             LazyPlantingPreviews.ClearScene();
             DirectSaveJson.ClearScene();
             AsyncSave.ClearScene();
             MergeableDefer.ClearScene();
+            HeapGiveBack.ClearScene();
+            UnityGiveBack.ClearScene();
+            LazyPathModels.ClearScene();
+            TextureCopies.ClearScene();
+            FinalMeshes.ClearScene();
+            BundleTextures.ClearScene();
+            BundleModels.ClearScene();
+            TextureReplicas.ClearScene();
+            TrackMarkers.ClearScene();
+            OutlandLists.ClearScene();
+            TrimAfterLoad.ClearScene();
+            FreeOldCity.ClearScene();
+            DynamicModelNames.ClearScene();
+            EventDispatch.ClearScene();
         }
 
         private static void Install(string name, string disabledBy, Action patch)
@@ -197,6 +302,7 @@ namespace LoadSpeed
                 ?? throw new MissingMethodException("MechanicalGraphGeneratorAddedEvent(MechanicalGraph)");
         }
         private static readonly List<MechanicalGraph> Graphs = new List<MechanicalGraph>();
+        internal static void ClearScene() => Graphs.Clear(); // normally empty outside JoinPrefix; an exception inside it would keep the graphs
 
         public static bool JoinPrefix(IEnumerable<MechanicalGraph> __0)
         {
@@ -257,6 +363,8 @@ namespace LoadSpeed
             return __exception;
         }
 
+        internal static void ClearScene() { root = null; Index.Clear(); } // End clears them too; this covers a load that never reached End
+
         // Same preorder as the stock search: a child is checked before its own children, then the next sibling.
         private static void Fill(Transform parent)
         {
@@ -290,6 +398,19 @@ namespace LoadSpeed
 
         private void Update()
         {
+            LazyPathModels.Tick();
+            ViewFill.Tick();
+            BlueprintText.Tick();
+            TextureReplicas.Tick();
+            TextureCopies.Tick();
+            FinalMeshes.Tick();
+            BundleTextures.Tick();
+            BundleModels.Tick();
+            HeapGiveBack.Tick();
+            LoadCollections.Tick();
+            UnityGiveBack.Tick();
+            TrimAfterLoad.Tick();
+            EmptyOldCity.Tick();
             var registry = GraphCountPatch.Registry;
             if (registry == null || ReferenceEquals(registry, Reported) || Time.realtimeSinceStartup - GraphCountPatch.LastCall < 3f) return;
             Reported = registry;
@@ -303,7 +424,7 @@ namespace LoadSpeed
                     + $"supply={graphs.Sum(g => g.PowerSupply)} demand={graphs.Sum(g => g.PowerDemand)} "
                     + $"charge={graphs.Sum(g => g.BatteryCharge)} capacity={graphs.Sum(g => g.BatteryCapacity)} "
                     + $"pathLookups={PathChildIndex.Lookups} pathMismatches={(PathChildIndex.Verify ? PathChildIndex.Mismatches.ToString() : "unchecked")} "
-                    + TerrainBlockers.Summary() + " " + PathTemplates.Summary() + " " + StageTemplates.Summary() + " " + ColliderTemplates.Summary() + " " + NaturalTemplates.Summary() + " " + LazyToolPreviews.Summary() + " " + FlatBannerIndex.Summary() + " " + $"terrainColliders={TerrainColliderChunks.Made} " + TubeTrackerEvents.Summary() + " " + ButtressEvents.Summary() + " " + MergeableDefer.Summary() + " "  + OrdinalAssetPaths.Summary() + " " + DynamicModelNames.Summary() + " " + YielderRangeIndex.Summary() + " " + LazyPlantingPreviews.Summary() + " " + DirectSaveJson.Summary() + " " + AsyncSave.Summary() + " " + ModelTagStrip.Summary() + " " + SlimVariants.Summary() + " " + Types.Summary() + $" t3mpWrappers={T3mpWrapperCache.Calls} moreModLogsPatched={MoreModLogsClock.Patched} "
+                    + TerrainBlockers.Summary() + " " + ViewFill.Summary() + $" gcCollections={GC.CollectionCount(0)} " + LazyStatusIcons.Summary() + " " + PathTemplates.Summary() + " " + StageTemplates.Summary() + " " + ColliderTemplates.Summary() + " " + NaturalTemplates.Summary() + " " + LazyToolPreviews.Summary() + " " + FlatBannerIndex.Summary() + " " + $"terrainColliders={TerrainColliderChunks.Made} " + TubeTrackerEvents.Summary() + " " + ButtressEvents.Summary() + " " + MergeableDefer.Summary() + " "  + OrdinalAssetPaths.Summary() + " " + DynamicModelNames.Summary() + " " + YielderRangeIndex.Summary() + " " + LazyPlantingPreviews.Summary() + " " + DirectSaveJson.Summary() + " " + AsyncSave.Summary() + " " + ModelTagStrip.Summary() + " " + MeshCopies.Summary() + " " + ModelFiles.Summary() + " " + MapArrays.Summary() + " " + NavMeshLists.Summary() + " " + NavShare.Summary() + " " + BlueprintText.Summary() + " " + SlimVariants.Summary() + " " + TrackSigns.Summary() + " " + Types.Summary() + " " + HeapGiveBack.Summary() + " " + UnityGiveBack.Summary() + " " + LazyPathModels.Summary() + " " + TextureCopies.Summary() + " " + FinalMeshes.Summary() + " " + BundleTextures.Summary() + " " + BundleModels.Summary() + " " + TextureReplicas.Summary() + " " + TrackMarkers.Summary() + " " + OutlandLists.Summary() + " " + TrimAfterLoad.Summary() + " " + FreeOldCity.Summary() + " " + EmptyOldCity.Summary() + " " + OldCityLists.Summary() + " " + LoadCollections.Summary() + " events["+ EventDispatch.Summary() + "] textPrefix[" + TextPrefix.Summary() + "] localClock[" + LocalClock.Summary() + "] blueprintProps[" + BlueprintProperties.Summary() + "] componentLookup[" + ComponentLookup.Summary() + "] sprites[" + SpriteOutlines.Summary() + "] modelNumbers[" + ModelNumbers.Summary() + "]" + $" t3mpWrappers={T3mpWrapperCache.Calls} moreModLogsPatched={MoreModLogsClock.Patched} "
                     + $"orphans={graphs.Sum(g => GraphCountPatch.Of(g).Count(n => !ReferenceEquals(n.Graph, g)))}");
             }
             catch (Exception e) { Debug.LogWarning("[LoadSpeed] graph check failed: " + e.Message); }

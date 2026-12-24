@@ -8,7 +8,7 @@ namespace LoadSpeed
 {
     // Bobingabout's mergeable objects (fences, walls, pipes) re-pick their model whenever a neighbour is placed:
     // each placement calls UpdateModel on every mergeable object in the 6 cells around it, so during a load each one
-    // is rebuilt up to 7 times (7.4 s on a large test save). UpdateModel only reads the neighbours present now and
+    // is rebuilt up to 7 times (7.4 s on a very large test save). UpdateModel only reads the neighbours present now and
     // sets the matching model, so calling it once after every entity is placed gives the same result. While the
     // game's EntitiesLoader.LoadAndInitialize runs, the calls are collected (each object once, in first-call order)
     // and run once the whole world load (SingletonLifecycleService.LoadAll) ends.

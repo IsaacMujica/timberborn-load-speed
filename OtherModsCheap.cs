@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace LoadSpeed
 {
-    // From the 0.11.0 large test save profile (self time folded into the nearest game or mod method).
+    // From a profile of a very large test save (self time folded into the nearest game or mod method).
 
     // More Mod Logs times every event handler and component call with two DateTime.Now reads; DateTime.Now looks up
     // the time-zone offset each time (5.6 s of the load). Its ErrorReporter methods read a clock built from

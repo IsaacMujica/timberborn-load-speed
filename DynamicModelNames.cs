@@ -9,7 +9,7 @@ namespace LoadSpeed
 {
     // Bobingabout's keyword dynamic models (BobingaboutDynamicModelVariation keyword constructors) list every
     // child of the building, then for each option keep the children whose name contains the option's model name. Each
-    // option reads every child's name again from Unity (2.9 s on a large test save: 3 colour options on ~40,000
+    // option reads every child's name again from Unity (2.9 s on a very large test save: 3 colour options on ~40,000
     // levees and platforms). Inside one constructor the names do not change, so each child's name is read once and
     // reused for the other options. The cache is emptied when each constructor starts.
     internal static class DynamicModelNames
@@ -30,13 +30,14 @@ namespace LoadSpeed
                 .ToList();
             if (lambdas.Count == 0) throw new MissingMethodException("Bobingabout keyword name filters not found");
             foreach (var ctor in variation.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
-                harmony.Patch(ctor, prefix: new HarmonyMethod(typeof(DynamicModelNames), nameof(Clear)));
+                harmony.Patch(ctor, prefix: new HarmonyMethod(typeof(DynamicModelNames), nameof(ClearScene)));
             foreach (var m in lambdas) harmony.Patch(m, transpiler: new HarmonyMethod(typeof(DynamicModelNames), nameof(Transpiler)));
         }
 
         internal static string Summary() => $"dynamicNameReads={Reads} dynamicNameHits={Hits}";
 
-        private static void Clear() => Names.Clear();
+        // Called before each model is built (stock behaviour of this cache) and when a scene is left: the keys are the previous world's model objects. A name read again costs only its first read.
+        internal static void ClearScene() => Names.Clear();
 
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)
         {
