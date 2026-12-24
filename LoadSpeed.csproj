@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Version>0.14.0</Version>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap> <!-- keeps the local folder out of the DLL -->
+    <!-- The Steam library that holds Timberborn: dotnet build -c Release -p:SteamLibrary=D:/SteamLibrary -->
+    <SteamLibrary Condition="'$(SteamLibrary)' == ''">C:/Program Files (x86)/Steam</SteamLibrary>
+    <TimberbornManagedDirectory Condition="'$(TimberbornManagedDirectory)' == ''">$(SteamLibrary)/steamapps/common/Timberborn/Timberborn_Data/Managed</TimberbornManagedDirectory>
+    <TimberbornModSettingsDirectory Condition="'$(TimberbornModSettingsDirectory)' == ''">$(SteamLibrary)/steamapps/workshop/content/1062090/3283831040/version-1.1/Scripts</TimberbornModSettingsDirectory>
+    <TimberbornHarmonyDirectory Condition="'$(TimberbornHarmonyDirectory)' == ''">$(SteamLibrary)/steamapps/workshop/content/1062090/3284904751</TimberbornHarmonyDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Timberborn.ModManagerScene" HintPath="$(TimberbornManagedDirectory)/Timberborn.ModManagerScene.dll" Private="false" />
+    <Reference Include="Timberborn.MechanicalSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.MechanicalSystem.dll" Private="false" />
+    <Reference Include="Timberborn.BaseComponentSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.BaseComponentSystem.dll" Private="false" />
+    <Reference Include="Timberborn.BlockSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.BlockSystem.dll" Private="false" />
+    <Reference Include="Timberborn.BlockObjectTools" HintPath="$(TimberbornManagedDirectory)/Timberborn.BlockObjectTools.dll" Private="false" />
+    <Reference Include="Timberborn.EntitySystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.EntitySystem.dll" Private="false" />
+    <Reference Include="Timberborn.TerrainSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.TerrainSystem.dll" Private="false" />
+    <Reference Include="Timberborn.Localization" HintPath="$(TimberbornManagedDirectory)/Timberborn.Localization.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(TimberbornManagedDirectory)/Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="Timberborn.SerializationSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.SerializationSystem.dll" Private="false" />
+    <Reference Include="Timberborn.GameSaveRuntimeSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.GameSaveRuntimeSystem.dll" Private="false" />
+    <Reference Include="Timberborn.Coordinates" HintPath="$(TimberbornManagedDirectory)/Timberborn.Coordinates.dll" Private="false" />
+    <Reference Include="Timberborn.MapIndexSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.MapIndexSystem.dll" Private="false" />
+    <Reference Include="Timberborn.Timbermesh" HintPath="$(TimberbornManagedDirectory)/Timberborn.Timbermesh.dll" Private="false" />
+    <Reference Include="Timberborn.Common" HintPath="$(TimberbornManagedDirectory)/Timberborn.Common.dll" Private="false" />
+    <Reference Include="Timberborn.SingletonSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.SingletonSystem.dll" Private="false" />
+    <Reference Include="System.Collections.Immutable" HintPath="$(TimberbornManagedDirectory)/System.Collections.Immutable.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(TimberbornManagedDirectory)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.PhysicsModule" HintPath="$(TimberbornManagedDirectory)/UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="Bindito.Core" HintPath="$(TimberbornManagedDirectory)/Bindito.Core.dll" Private="false" />
+    <Reference Include="Timberborn.Modding" HintPath="$(TimberbornManagedDirectory)/Timberborn.Modding.dll" Private="false" />
+    <Reference Include="Timberborn.SettingsSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.SettingsSystem.dll" Private="false" />
+    <Reference Include="ModSettings.Core" HintPath="$(TimberbornModSettingsDirectory)/ModSettings.Core.dll" Private="false" />
+    <Reference Include="Timberborn.SceneLoading" HintPath="$(TimberbornManagedDirectory)/Timberborn.SceneLoading.dll" Private="false" />
+    <Reference Include="UnityEngine.UIElementsModule" HintPath="$(TimberbornManagedDirectory)/UnityEngine.UIElementsModule.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(TimberbornHarmonyDirectory)/0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>
