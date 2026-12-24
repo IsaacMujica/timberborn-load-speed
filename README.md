@@ -116,4 +116,5 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 - `FlatBannerIndex.cs` and `TerrainColliderChunks.cs` are newer than the released 0.14.0. They now let Flat Banner's and TimberPhysics' own methods run and only give them less to go through.
 - The comments, the build paths and the self-check behind `-loadSpeedVerify` also differ from the released build.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
+- Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.
