@@ -29,12 +29,21 @@ namespace LoadSpeed
     // TimberShine landscape meshes (TS_Blocks, TS_Land, TS_Mountains, TS_Grass in the island builder, and the water tile meshes)
     // are made again during play, so each one is noted when it is made. They are resolved from the scene-load callback, since
     // TimberShine loads after this mod's start; a part with a missing member is left out and logged, the rest still installs.
+    // Early pass (0.17.14): the meshes built while WorldEntitiesLoader.InstantiateEntities runs are freed right after it returns
+    // (postfix, not when it throws), not after the load; the normal pass after the load still handles the meshes made later.
+    // shortcut: replicas made during a load are destroyed only at the next Tick, upgrade if earlyReads is high
     // shortcut: replicas are read back by reflection and cached 1 s, upgrade if reads show up as a cost in the A/B
     internal static class FinalMeshes
     {
         internal static bool Enabled = true;
+        // 0.17.14: meshes built during InstantiateEntities are freed when it returns, not after the load
+        internal static bool Early = true;
         internal static long Noted, Freed, Kept, Replicated, Reads, CheckFailures, SessionFreed, Landscape;
         internal static double FreedMB;
+        private static long earlyFreed, earlyReads;
+        private static double earlyMs;
+        private static bool earlyRan;
+        internal static long EarlyFreed => earlyFreed;
         private const double MB = 1024.0 * 1024.0, BudgetMs = 3.0;
         private const int FullChecks = 20;
         private const MeshUpdateFlags CopyFlags = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontNotifyMeshUsers;
@@ -88,6 +97,14 @@ namespace LoadSpeed
             var lifecycle = Need(Types.ByName("Timberborn.SingletonSystem.SingletonLifecycleService"), "SingletonLifecycleService");
             var loadAll = Need(AccessTools.Method(lifecycle, "LoadAll"), "SingletonLifecycleService.LoadAll");
             var isReadable = Need(AccessTools.PropertyGetter(typeof(Mesh), "isReadable"), "Mesh.isReadable");
+            // The early pass is optional: a missing or ambiguous member leaves it off and the rest of the feature still installs.
+            var placing = Early ? Types.ByName("Timberborn.WorldPersistence.WorldEntitiesLoader") : null;
+            var placeMethods = placing == null ? null : AccessTools.GetDeclaredMethods(placing).Where(m => m.Name == "InstantiateEntities").ToArray();
+            if (Early && (placeMethods == null || placeMethods.Length != 1))
+            {
+                Early = false;
+                Debug.Log("[LoadSpeed] final meshes: early pass not installed, a game member is missing");
+            }
 
             var actions = new List<Action>();
 
@@ -153,6 +170,7 @@ namespace LoadSpeed
                 finalizer: new HarmonyMethod(typeof(FinalMeshes), nameof(EndPrefab))));
             actions.Add(() => harmony.Patch(loadAll, finalizer: new HarmonyMethod(typeof(FinalMeshes), nameof(EndLoad))));
             actions.Add(() => harmony.Patch(isReadable, postfix: new HarmonyMethod(typeof(FinalMeshes), nameof(ReportReadable))));
+            if (Early) actions.Add(() => harmony.Patch(placeMethods[0], postfix: new HarmonyMethod(typeof(FinalMeshes), nameof(EarlyPass)) { priority = Priority.Last }));
 
             foreach (var apply in actions) apply();
             installed = true;
@@ -352,6 +370,7 @@ namespace LoadSpeed
         private static object Forward(Mesh mesh, MethodBase original, object[] args)
         {
             ++Reads;
+            if (!afterLoad) ++earlyReads;
             try { return original.Invoke(ReplicaOf(mesh), args); }
             catch (TargetInvocationException e) { ExceptionDispatchInfo.Capture(e.InnerException).Throw(); throw; }
         }
@@ -423,22 +442,53 @@ namespace LoadSpeed
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
             while (Waiting.Count > 0)
             {
-                var mesh = Waiting.Dequeue();
-                if (Entries.TryGetValue(mesh, out var entry) && !entry.Unreadable)
-                {
-                    if (mesh == null) Entries.Remove(mesh);
-                    else if (keep.Contains(mesh) || !mesh.isReadable || mesh.vertexCount == 0 || mesh.blendShapeCount > 0 || mesh.HasVertexAttribute(VertexAttribute.BlendWeight))
-                    {
-                        Entries.Remove(mesh);
-                        ++Kept;
-                    }
-                    else FreeOne(mesh, entry);
-                }
+                Handle(Waiting.Dequeue());
                 if (state != "on") { Waiting.Clear(); return; }
                 if (Spent(start) > BudgetMs) break;
             }
             if (Waiting.Count == 0 && passOpen) { passOpen = false; passDone = true; passAfter = MemoryReading.Take(); }
             if (Waiting.Count == 0 && Freed > loggedFreed) { loggedFreed = Freed; Debug.Log("[LoadSpeed] saved: " + Summary()); }
+        }
+
+        // One queued mesh: a mesh that must stay readable leaves the table, any other is freed.
+        private static void Handle(Mesh mesh)
+        {
+            if (Entries.TryGetValue(mesh, out var entry) && !entry.Unreadable)
+            {
+                if (mesh == null) Entries.Remove(mesh);
+                else if (keep.Contains(mesh) || !mesh.isReadable || mesh.vertexCount == 0 || mesh.blendShapeCount > 0 || mesh.HasVertexAttribute(VertexAttribute.BlendWeight))
+                {
+                    Entries.Remove(mesh);
+                    ++Kept;
+                }
+                else FreeOne(mesh, entry);
+            }
+        }
+
+        // Postfix of WorldEntitiesLoader.InstantiateEntities: the meshes queued by then are freed, since most are made inside it.
+        // Once per load. Not run when it throws. Does not set afterLoad, passStarted, passOpen or passDone: the normal pass after the load still runs.
+        private static void EarlyPass()
+        {
+            try
+            {
+                if (!installed || state != "on" || earlyRan || Waiting.Count == 0) return;
+                earlyRan = true;
+                var before = MemoryReading.Take();
+                var start = System.Diagnostics.Stopwatch.GetTimestamp();
+                var freedBefore = Freed;
+                Purge();
+                keep = CollectKeep();
+                var count = Waiting.Count;
+                for (var i = 0; i < count && Waiting.Count > 0; i++)
+                {
+                    Handle(Waiting.Dequeue());
+                    if (state != "on") { Waiting.Clear(); break; }
+                }
+                earlyFreed = Freed - freedBefore;
+                earlyMs = Spent(start);
+                Debug.Log("[LoadSpeed] final meshes early: freed=" + earlyFreed + " ms=" + earlyMs.ToString("F0", CultureInfo.InvariantCulture) + " " + MemoryReading.Format(before, MemoryReading.Take()));
+            }
+            catch (Exception e) { Debug.LogWarning("[LoadSpeed] final meshes: early pass stopped: " + e.Message); }
         }
 
         private static double Spent(long start) => (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
@@ -611,6 +661,9 @@ namespace LoadSpeed
             passOpen = passDone = false;
             keep.Clear();
             Noted = Freed = Kept = Replicated = Reads = CheckFailures = Landscape = 0;
+            earlyRan = false;
+            earlyFreed = earlyReads = 0;
+            earlyMs = 0;
             loggedFreed = 0;
             FreedMB = 0;
             foreach (var record in Replicas.Values) UnityEngine.Object.Destroy(record.Mesh);
@@ -621,7 +674,7 @@ namespace LoadSpeed
         private static string PassText() => passDone ? MemoryReading.Format(passBefore, passAfter) : "pass=" + (passOpen ? "open" : "none");
 
         internal static string Summary() => installed
-            ? $"finalMeshes={state} noted={Noted} freed={Freed} freedMB={FreedMB.ToString("F1", CultureInfo.InvariantCulture)} kept={Kept} replicas={Replicated} reads={Reads} checkFailures={CheckFailures} landscape={Landscape} {PassText()}"
+            ? $"finalMeshes={state} noted={Noted} freed={Freed} freedMB={FreedMB.ToString("F1", CultureInfo.InvariantCulture)} kept={Kept} replicas={Replicated} reads={Reads} checkFailures={CheckFailures} early={(Early ? "on" : "off")} earlyFreed={earlyFreed} earlyReads={earlyReads} earlyMs={earlyMs.ToString("F0", CultureInfo.InvariantCulture)} landscape={Landscape} {PassText()}"
             : "finalMeshes=stock";
     }
 }

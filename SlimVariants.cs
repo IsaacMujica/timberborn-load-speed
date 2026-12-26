@@ -112,6 +112,7 @@ namespace LoadSpeed
             var instantiator = Types.ByName("Timberborn.TemplateInstantiation.TemplateInstantiator");
             var instantiate = Need(AccessTools.Method(instantiator, "Instantiate"), "Instantiate");
             var create = Need(AccessTools.Method(Types.ByName("Timberborn.BlockObjectTools.PreviewFactory"), "Create"), "PreviewFactory.Create");
+            SharedNames.Install(harmony); // throws before anything else is patched when the game changed
             // Every lookup is done before the first patch, so a changed game or mod leaves everything stock. The template
             // patch goes last: without the others in place nothing may be taken out of a template.
             if (match != null) harmony.Patch(match, prefix: ShapeRoots ? new HarmonyMethod(typeof(SlimVariants), nameof(BeginMatch)) : null,
@@ -342,6 +343,7 @@ namespace LoadSpeed
 
         private static Plan Learn(GameObject entity, GameObject prefab)
         {
+            if (SharedNames.Contains(prefab.name)) { ++StockTemplates; return null; } // plans are found by name: two buildings must not share one
             string why;
             try
             {

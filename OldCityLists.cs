@@ -439,8 +439,12 @@ namespace LoadSpeed
         internal static void Report()
         {
             if (state != "on" || oldCity == null) return;
-            Debug.Log("[LoadSpeed] previous city after collection: " + (oldCity.IsAlive ? "still in memory" : "freed"));
+            Debug.Log("[LoadSpeed] previous city after collection: " + Status);
         }
+
+        // True after a city was unloaded in this game session, so the current load is a reload.
+        internal static bool Recorded => state == "on" && oldCity != null;
+        internal static string Status => oldCity == null ? "none" : oldCity.IsAlive ? "still in memory" : "freed";
 
         internal static string Summary() => Enabled
             ? "oldCityLists=" + state + " listsRead=" + listsRead + " listsChanged=" + listsChanged + " entriesRemoved=" + entriesRemoved + " failures=" + failures

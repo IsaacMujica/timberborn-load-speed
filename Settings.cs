@@ -61,6 +61,9 @@ namespace LoadSpeed
             UnityGiveBack = Box("Give Unity's empty memory back to Windows", "After loading, empty space in Unity's own memory is returned to Windows once, after the other background work of the load is done. Loading may take a few seconds longer. Less memory.");
             TextureCopies = Box("Textures of mods kept once", "Pictures from mod files are kept on the graphics card only. The copy in normal memory is read again from the file when something needs it. Less memory.");
             FinalMeshes = Box("Finished models kept once", "Finished building models are kept on the graphics card only. When a mod needs to read one, it is read back from there. Less memory.");
+            EarlyMeshes = Box("Spare model copies freed during the load", "The spare copies of finished building models are freed during the load instead of after it, so the load needs less memory at its peak. Needs the option above.");
+            EarlyTextures = Box("Spare mod picture copies freed during the load", "The spare copies of mod pictures are freed while the load runs instead of after it, so the load needs less memory at its peak. Needs \"Textures of mods kept once\".");
+            EarlyGiveBack = Box("Freed space given back to Windows during the load", "Memory freed by the spare copies above is given back to Windows while the load runs instead of after it, so the load needs less memory at its peak. Needs \"Give Unity's empty memory back to Windows\" and one of the spare copy options above.");
             BundleTextures = Box("Bundle textures kept once", "Compressed pictures from asset bundles are kept in a temporary file on disk and read back when something needs them. Less memory.");
             BundleModels = Box("Bundle models kept once", "Compressed model data from asset bundles is kept in a temporary file on disk and read back when something needs it. Less memory.");
             TrackMarkers = Box("Train track markers made when shown", "The markers of train track sections are made the first time the section overlay is shown. Less memory.");
@@ -72,6 +75,9 @@ namespace LoadSpeed
             OldCityDeep = Box("Previous city dropped from inside other mods", "Any mod: also looks inside other mods' own objects, value lists and event handlers for the previous city on a reload. Less memory after a reload.");
             OldCityStatics = Box("Previous city released from other mods' direct links", "Any mod: clears the links other mods keep to parts of the previous city on a reload. Needs the option above.");
             LoadCollections = Box("Fewer memory clean-ups while loading", "Memory clean-ups stop the whole game for seconds each time. While a save loads they run only after 1 GB of new memory, or sooner when the PC is low on memory.");
+            StrictCollections = Box("No hidden memory clean-ups while loading", "The game starts some memory clean-ups even when they are paused. This holds those back too while a save loads. Needs the box above.");
+            ReloadCollect = Box("Previous city's memory reused on reload", "When you load a save from inside a city, the memory of the old city is cleaned up before the new one loads, so the game needs less memory. The clean-up can take a few seconds. Needs \"Previous city dropped from other mods' lists\".");
+            OldCityLinks = Box("Previous city taken apart on reload", "When you load a save from inside a city, the links between the old city's removed parts are cut, so one leftover link can't keep the whole old city in memory. Needs the option above.");
             // Off by default: an experiment; -loadSpeedEmptyOldCity turns it on for a test.
             EmptyOldCity = new ModSetting<bool>(false, ModSettingDescriptor.Create("Previous world emptied on reload").SetTooltip("On a reload, if the previous world is still alive, its game services are emptied so that only small shells remain. Experimental. Less memory." + Restart));
             EventDispatch = Box("Any mod: faster event announcements", "When something happens in the city, the game tells every building and mod that asked to know. The list of who to tell is kept ready. Same listeners, same order.");
@@ -132,6 +138,9 @@ namespace LoadSpeed
         public ModSetting<bool> LazyPathModels { get; }
         public ModSetting<bool> TextureCopies { get; }
         public ModSetting<bool> FinalMeshes { get; }
+        public ModSetting<bool> EarlyMeshes { get; }
+        public ModSetting<bool> EarlyTextures { get; }
+        public ModSetting<bool> EarlyGiveBack { get; }
         public ModSetting<bool> BundleTextures { get; }
         public ModSetting<bool> BundleModels { get; }
         public ModSetting<bool> TrackMarkers { get; }
@@ -142,6 +151,9 @@ namespace LoadSpeed
         public ModSetting<bool> OldCityDeep { get; }
         public ModSetting<bool> OldCityStatics { get; }
         public ModSetting<bool> LoadCollections { get; }
+        public ModSetting<bool> StrictCollections { get; }
+        public ModSetting<bool> ReloadCollect { get; }
+        public ModSetting<bool> OldCityLinks { get; }
         public ModSetting<bool> EmptyOldCity { get; }
         public ModSetting<bool> EventDispatch { get; }
         public ModSetting<bool> TextPrefix { get; }

@@ -11,22 +11,37 @@ namespace LoadSpeed
     // On a large save the game's automatic collections stopped the game for 86 of 195 s of a load:
     // 53 collections of 1 to 6 s each, many only 2 s apart, because Mono collected again after little new memory.
     // The game's automatic collections are paused only while LoadAll runs. A background thread collects after
-    // BudgetMB of growth, or half the heap or a quarter of the free memory (up to 4 GB) when that is more, sooner when the PC is low on memory. It stands aside when another mod already controls
+    // BudgetMB of growth, or half the heap or a quarter of the free memory (up to RoomyLimitMB) when that is more, sooner when the PC is low on memory. It stands aside when another mod already controls
     // collections (GCMode is not Enabled when the load starts).
+    // 0.17.15: Manual does not stop every automatic collection. When Mono needs a larger heap it also collects after more than
+    // 500 new objects with finalizers, without looking at the Manual flag. Only Disabled stops that, but then GC.Collect does
+    // nothing either, so the background thread goes to Manual for its own collection and back.
     internal static class LoadCollections
     {
         internal static bool Enabled = true;
+        internal static bool Strict = true;
+        private const int ModeDisabled = 0, ModeEnabled = 1, ModeManual = 2; // same numbers as GarbageCollector.Mode
+        private const long StrictFreeMB = 1024; // below this Mono may collect by itself again instead of running out of memory
+
+        [DllImport("mono-2.0-bdwgc", EntryPoint = "mono_unity_gc_set_mode")]
+        private static extern void SetMode(int mode);
+
+        [DllImport("mono-2.0-bdwgc", EntryPoint = "mono_unity_gc_is_disabled")]
+        private static extern int IsDisabled();
+
         internal static int BudgetMB = 1024;
         internal static int Collections;
         internal static double PauseMs, LongestMs;
         // stock (not installed), on, other (another mod controls collections for this load)
         private static string state = "stock";
+        private static string modeAtEnd = "-"; // anything but Manual (Disabled when strict): another mod changed the control during the load
         private static Run active;
         private static Thread worker;
         private static volatile string watchError;
-        private const long LowMemoryLimit = 256L << 20;
+        internal static long LowMemoryLimit = 256L << 20; // test flag -loadSpeedLowMB=
+        internal static long PretendRoomMB; // test flag -loadSpeedPretendRoomMB=: acts as if the game had only this much memory, 0 = off
         private const long LowMemoryFreeMB = 3072;
-        internal static long RoomyLimitMB = 4096; // a quarter of the free memory may be used before a collection, up to this
+        internal static long RoomyLimitMB = 2048; // a quarter of the free memory may be used before a collection, up to this. 4096 before 0.17.16: with strict mode that much garbage really piles up, and the peak rose from 17.2 to 18.6 GB
 
         private sealed class Run { public volatile bool Stop; }
 
@@ -56,6 +71,13 @@ namespace LoadSpeed
             harmony.Patch(loadAll,
                 prefix: new HarmonyMethod(typeof(LoadCollections), nameof(LoadAllPrefix)) { priority = Priority.Last },
                 finalizer: new HarmonyMethod(typeof(LoadCollections), nameof(LoadAllFinalizer)) { priority = Priority.First });
+            if (Strict)
+                try { IsDisabled(); }
+                catch (Exception e) when (e is EntryPointNotFoundException || e is DllNotFoundException)
+                {
+                    Strict = false;
+                    Debug.Log("[LoadSpeed] load collections: strict mode is not available on this system");
+                }
             state = "on";
         }
 
@@ -66,7 +88,7 @@ namespace LoadSpeed
                 if (active != null) End();
                 state = "on";
                 if (GarbageCollector.GCMode != GarbageCollector.Mode.Enabled) { state = "other"; return; }
-                GarbageCollector.GCMode = GarbageCollector.Mode.Manual;
+                GarbageCollector.GCMode = Strict ? GarbageCollector.Mode.Disabled : GarbageCollector.Mode.Manual;
                 Collections = 0;
                 PauseMs = LongestMs = 0;
                 watchError = null;
@@ -93,7 +115,7 @@ namespace LoadSpeed
                 for (var round = 0; !run.Stop; round++)
                 {
                     Thread.Sleep(10);
-                    if (round % 20 == 0) freeMB = FreeMemoryMB();
+                    if (round % 20 == 0) { freeMB = FreeMemoryMB(); Hold(run, freeMB); }
                     // A collection's cost grows with the heap, so the limit does too: with two cities in memory 1 GB alone was too often.
                     var limit = freeMB >= 0 && freeMB < LowMemoryFreeMB ? Math.Max(LowMemoryLimit, floor / 8) : Math.Max(Math.Max(budget, floor / 2), Math.Min(freeMB >> 2, RoomyLimitMB) << 20);
                     var used = GC.GetTotalMemory(false);
@@ -101,7 +123,9 @@ namespace LoadSpeed
                     if (used - floor < limit) continue;
                     if (run.Stop) break;
                     var start = System.Diagnostics.Stopwatch.GetTimestamp();
+                    if (!Switch(run, ModeManual)) break;
                     GC.Collect();
+                    Hold(run, freeMB);
                     var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                     ++Collections;
                     PauseMs += ms;
@@ -109,7 +133,26 @@ namespace LoadSpeed
                     floor = GC.GetTotalMemory(false);
                 }
             }
-            catch (Exception e) { watchError = e.Message; }
+            catch (Exception e)
+            {
+                Switch(run, ModeEnabled);
+                watchError = e.Message;
+            }
+        }
+
+        // Keeps Mono's own collections off.
+        private static void Hold(Run run, long freeMB) => Switch(run, freeMB >= 0 && freeMB < StrictFreeMB ? ModeManual : ModeDisabled);
+
+        // False once the load has ended: then the mode is not touched again, so collections can never stay off.
+        // Always inside the lock: Mono counts its "disabled" calls, and two threads at once could leave the count wrong.
+        private static bool Switch(Run run, int mode)
+        {
+            lock (run)
+            {
+                if (run.Stop) return false;
+                if (Strict) SetMode(mode);
+                return true;
+            }
         }
 
         // Free physical or page-file memory in MB, the smaller of the two; -1 when unknown (not Windows or the call fails).
@@ -119,7 +162,8 @@ namespace LoadSpeed
             {
                 var status = new MemoryStatusEx { dwLength = 64 };
                 if (!GlobalMemoryStatusEx(ref status)) return -1;
-                return (long)(Math.Min(status.ullAvailPhys, status.ullAvailPageFile) >> 20);
+                var free = (long)(Math.Min(status.ullAvailPhys, status.ullAvailPageFile) >> 20);
+                return PretendRoomMB > 0 ? Math.Min(free, Math.Max(0, PretendRoomMB - (long)MemoryReading.WorkingSetMB())) : free;
             }
             catch (Exception e) when (e is EntryPointNotFoundException || e is DllNotFoundException) { return -1; }
         }
@@ -136,9 +180,14 @@ namespace LoadSpeed
         {
             var run = active;
             if (run == null) return;
-            run.Stop = true;
             active = null;
-            if (GarbageCollector.GCMode == GarbageCollector.Mode.Manual) GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
+            lock (run)
+            {
+                run.Stop = true;
+                modeAtEnd = GarbageCollector.GCMode.ToString();
+                if (Strict || GarbageCollector.GCMode == GarbageCollector.Mode.Manual) GarbageCollector.GCMode = GarbageCollector.Mode.Enabled;
+                if (Strict) SetMode(ModeEnabled); // the background thread changes the mode without Unity knowing
+            }
             worker?.Join(10000);
             var error = watchError;
             if (error != null) Debug.LogWarning("[LoadSpeed] load collections: stopped early: " + error);
@@ -152,7 +201,7 @@ namespace LoadSpeed
         }
 
         internal static string Summary() => Enabled
-            ? $"loadCollections={state} budgetMB={BudgetMB} roomyMB={RoomyLimitMB} collections={Collections} pauseMs={PauseMs.ToString("F0", CultureInfo.InvariantCulture)} longestMs={LongestMs.ToString("F0", CultureInfo.InvariantCulture)}"
+            ? $"loadCollections={state} strict={(Strict ? "on" : "off")} budgetMB={BudgetMB} roomyMB={RoomyLimitMB} lowMB={LowMemoryLimit >> 20} pretendRoomMB={PretendRoomMB} collections={Collections} pauseMs={PauseMs.ToString("F0", CultureInfo.InvariantCulture)} longestMs={LongestMs.ToString("F0", CultureInfo.InvariantCulture)} modeAtEnd={modeAtEnd}"
             : "loadCollections=off";
     }
 }

@@ -1,6 +1,6 @@
 {
   "Name": "Load Speed",
-  "Version": "0.17.8",
+  "Version": "0.17.17",
   "Id": "LocalAI.LoadSpeed",
   "MinimumGameVersion": "1.1.2.9",
   "Description": "Faster save loading with identical results: O(1) power-network counts, union-by-size network joins, indexed path model lookups, terrain-blocker event lookup, path variants, construction stages, hidden-model colliders and plant lifecycle models off in templates. Also replaces T3MP's loading bar with one that stays visible without focus and does not cover the loading tip. Each fix has an on/off switch in Mod Settings (applies from the next game start). Logs a power-network summary after each load. Launch flags that turn a fix off for one launch: -loadSpeedNoGraphCount, -loadSpeedNoGraphUnion, -loadSpeedNoPathChildIndex, -loadSpeedNoTerrainBlockers, -loadSpeedNoPathTemplate, -loadSpeedNoStageTemplate, -loadSpeedNoColliderTemplate, -loadSpeedNoNaturalTemplate, -loadSpeedNoLoadBar, -loadSpeedVerify.",

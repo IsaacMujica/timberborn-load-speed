@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.17.8</Version>
+    <Version>0.17.17</Version>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap> <!-- keeps the local folder and Windows user name out of the DLL -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

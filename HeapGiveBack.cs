@@ -88,8 +88,8 @@ namespace LoadSpeed
             WorkingSetBeforeMB = WorkingSetMB();
             FreeOldCity.Drain(FreeOldCity.Collect); // the old UI's pending step, so the collection below can take the old world
             var collectStart = System.Diagnostics.Stopwatch.GetTimestamp();
-            GC.Collect();
-            GC.WaitForPendingFinalizers();
+            if (ReloadCollect.Enabled && OldCityLists.Recorded) ReloadCollect.Twice(); // a reload: old objects behind finalizers are free only at the second one
+            else { GC.Collect(); GC.WaitForPendingFinalizers(); }
             CollectMs = Spent(collectStart);
             OldCityLists.Report();
             if (!EmptyOldCity.OnFile) EmptyOldCity.Run(); // test mode runs it from EmptyOldCity.Tick instead

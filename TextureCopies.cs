@@ -22,6 +22,8 @@ namespace LoadSpeed
     internal static class TextureCopies
     {
         internal static bool Enabled = true;
+        // 0.17.14: pictures queued when InstantiateEntities returns are freed then, not after the load
+        internal static bool Early = true;
         internal static long Noted, Unnoted, Freed, Checks, Kept, Changed;
         internal static double FreedMB;
         private const double MB = 1024.0 * 1024.0, BudgetMs = 3.0;
@@ -46,8 +48,11 @@ namespace LoadSpeed
         // stock (not installed), on, unsupported (a check failed or kept too many pictures)
         private static string state = "stock";
         private static bool installed, afterLoad, making, passOpen, passDone;
-        private static long loggedFreed;
+        private static bool earlyRan;
+        private static long loggedFreed, earlyFreed;
+        private static double earlyMs;
         private static MemoryReading.Snapshot passBefore, passAfter;
+        internal static long EarlyFreed => earlyFreed;
 
         internal static void Install(Harmony harmony)
         {
@@ -214,17 +219,43 @@ namespace LoadSpeed
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
             while (Waiting.Count > 0 && state == "on")
             {
-                var texture = Waiting.Dequeue();
-                if (!Entries.TryGetValue(texture, out var entry)) continue;
-                if (texture == null) { Entries.Remove(texture); continue; }
-                if (TextureReplicas.IsWritten(texture)) { ++Changed; Drop(texture); }
-                else if (!texture.isReadable) Drop(texture);
-                else FreeOne(texture, entry);
+                Handle(Waiting.Dequeue());
                 if (Spent(start) > BudgetMs) break;
             }
             if (state != "on") Waiting.Clear();
             if (Waiting.Count == 0 && passOpen) { passOpen = false; passDone = true; passAfter = MemoryReading.Take(); }
             if (Waiting.Count == 0 && Freed > loggedFreed) { loggedFreed = Freed; Debug.Log("[LoadSpeed] saved: " + Summary()); }
+        }
+
+        // One queued picture: a picture without an entry is skipped, a written one is dropped, any other is freed.
+        private static void Handle(Texture2D texture)
+        {
+            if (!Entries.TryGetValue(texture, out var entry)) return;
+            if (texture == null) { Entries.Remove(texture); return; }
+            if (TextureReplicas.IsWritten(texture)) { ++Changed; Drop(texture); }
+            else if (!texture.isReadable) Drop(texture);
+            else FreeOne(texture, entry);
+        }
+
+        // Postfix of WorldEntitiesLoader.InstantiateEntities (through EarlyFree): the pictures queued by then are freed, with no time budget.
+        // Once per load. Does not set afterLoad, passOpen or passDone: Tick still runs the normal pass after the load.
+        internal static void EarlyPass()
+        {
+            try
+            {
+                if (!installed || !Enabled || !Early || state != "on" || earlyRan || Waiting.Count == 0) return;
+                earlyRan = true;
+                var before = MemoryReading.Take();
+                var start = System.Diagnostics.Stopwatch.GetTimestamp();
+                var freedBefore = Freed;
+                var count = Waiting.Count;
+                for (var i = 0; i < count && Waiting.Count > 0 && state == "on"; i++) Handle(Waiting.Dequeue());
+                if (state != "on") Waiting.Clear();
+                earlyFreed = Freed - freedBefore;
+                earlyMs = Spent(start);
+                Debug.Log("[LoadSpeed] texture copies early: freed=" + earlyFreed + " ms=" + earlyMs.ToString("F0", CultureInfo.InvariantCulture) + " " + MemoryReading.Format(before, MemoryReading.Take()));
+            }
+            catch (Exception e) { Debug.LogWarning("[LoadSpeed] texture copies: early pass stopped: " + e.Message); }
         }
 
         private static void Drop(Texture2D texture)
@@ -286,12 +317,15 @@ namespace LoadSpeed
             loggedFreed = 0;
             FreedMB = 0;
             passOpen = passDone = false;
+            earlyRan = false;
+            earlyFreed = 0;
+            earlyMs = 0;
         }
 
         private static string PassText() => passDone ? MemoryReading.Format(passBefore, passAfter) : "pass=" + (passOpen ? "open" : "none");
 
         internal static string Summary() => installed
-            ? $"textureCopies={state} noted={Noted} unnoted={Unnoted} freed={Freed} freedMB={FreedMB.ToString("F1", CultureInfo.InvariantCulture)} checks={Checks} kept={Kept} changed={Changed} {PassText()}"
+            ? $"textureCopies={state} noted={Noted} unnoted={Unnoted} freed={Freed} freedMB={FreedMB.ToString("F1", CultureInfo.InvariantCulture)} checks={Checks} kept={Kept} changed={Changed} early={(Early ? "on" : "off")} earlyFreed={earlyFreed} earlyMs={earlyMs.ToString("F0", CultureInfo.InvariantCulture)} {PassText()}"
             : "textureCopies=stock";
     }
 }
