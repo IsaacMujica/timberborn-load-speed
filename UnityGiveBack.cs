@@ -27,7 +27,7 @@ namespace LoadSpeed
         internal static double DuringLoadMs;
         // stock (not installed), unsupported (not Windows or no DiscardVirtualMemory), on
         private static string state = "stock", meshSource = "off";
-        private static bool installed, pending, passDone, duringRan;
+        private static bool installed, pending, passDone;
         private static float loadEnd;
         private static MemoryReading.Snapshot before, after;
         private const long MaxBytesPersistent = 6L << 30, MaxBytesMesh = 4L << 30, Page = 4096;
@@ -75,14 +75,13 @@ namespace LoadSpeed
             Run("saved: ");
         }
 
-        // Once per load, called from EarlyFree during the load, before the load ends. pending is left alone: EndLoad sets it
+        // At most twice per load, called from EarlyFree during the load, before the load ends. pending is left alone: EndLoad sets it
         // after the load, so Tick still runs the normal pass. The counters are shared; the byte limits count each run on its own.
-        internal static void RunDuringLoad()
+        internal static void RunDuringLoad(string moment)
         {
-            if (!installed || state != "on" || !DuringLoad || duringRan) return;
-            duringRan = true;
-            Run("unity give-back during the load: ");
-            DuringLoadMs = PassMs;
+            if (!installed || state != "on" || !DuringLoad) return;
+            Run("unity give-back during the load (" + moment + "): ");
+            DuringLoadMs += PassMs;
         }
 
         private static unsafe void Run(string log)
@@ -222,7 +221,6 @@ namespace LoadSpeed
         {
             pending = false;
             passDone = false;
-            duringRan = false;
             GivenPersistent = GivenMesh = BlocksPersistent = BlocksMesh = Errors = 0;
             PassMs = ReservedGrowthMB = DuringLoadMs = 0;
             meshSource = "off";

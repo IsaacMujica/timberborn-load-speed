@@ -6,7 +6,7 @@ using UnityEngine;
 namespace LoadSpeed
 {
     // AccessTools.TypeByName scans every type of every loaded assembly on a miss (120-350 ms
-    // each), and Load Speed asks for types from mods that may not be installed: about 1 s per game start. This asks each
+    // each), and Speed Load asks for types from mods that may not be installed: about 1 s per game start. This asks each
     // assembly for the exact full name instead (nested types with '+') and caches the answer; cached misses are dropped
     // when another assembly loads. Switch "TypeCache" / -loadSpeedNoTypeCache uses AccessTools.TypeByName again;
     // -loadSpeedVerify compares both for every name and logs any difference.

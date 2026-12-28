@@ -1,0 +1,143 @@
+ID,Text,Comment
+LoadSpeed.GraphCount,Fast power-network counts,Mod Settings box
+LoadSpeed.GraphCount.Tip,Counts power-network nodes directly instead of walking them on every join. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.GraphUnion,Fast power-network joins,Mod Settings box
+LoadSpeed.GraphUnion.Tip,Joins power networks by moving the smaller one into the larger. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.PathChildIndex,Indexed path model lookups,Mod Settings box
+LoadSpeed.PathChildIndex.Tip,Finds path model parts by name from an index. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.TerrainBlockers,Terrain-blocker event lookup,Mod Settings box
+LoadSpeed.TerrainBlockers.Tip,Sends building events only to the terrain blockers next to the building. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.PathTemplate,Path variants start hidden,Mod Settings box
+LoadSpeed.PathTemplate.Tip,Path tiles start with their unused model variants already hidden. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.LazyPathModels,Path and tube models made when shown,Mod Settings box
+LoadSpeed.LazyPathModels.Tip,"Each path tile and tubeway keeps the models it does not show empty, and fills one when the game shows it. Less memory, faster loading. Needs ""Path variants start hidden"" for the best effect. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.StageTemplate,Construction stages start hidden,Mod Settings box
+LoadSpeed.StageTemplate.Tip,Buildings start with their construction stages already hidden. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.ColliderTemplate,Hidden-model colliders start off,Mod Settings box
+LoadSpeed.ColliderTemplate.Tip,Buildings start with the colliders of their hidden models already off. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.LoadBar,Better loading bar,Mod Settings box
+LoadSpeed.LoadBar.Tip,Replaces T3MP's loading bar with one that stays visible when the game is not focused and sits under the Loading text instead of over the tip. Takes effect the next time the game starts.,Tooltip of the box
+LoadSpeed.LazyToolPreview,Building previews made on first use,Mod Settings box
+LoadSpeed.LazyToolPreview.Tip,"Each building's placement preview is made the first time you pick that building, not while the save loads. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.FlatBannerIndex,Fast Flat Banner checks,Mod Settings box
+LoadSpeed.FlatBannerIndex.Tip,"While a save loads, Flat Banner's placement checks look only at the banner's own cell instead of every object in the world. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.DecalEvent,Fast Building Decal setup,Mod Settings box
+LoadSpeed.DecalEvent.Tip,Building Decal's decals sign up for its reload event in a list instead of rebuilding the whole event each time. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.TerrainColliders,Fast TimberPhysics terrain colliders,Mod Settings box
+LoadSpeed.TerrainColliders.Tip,TimberPhysics' terrain colliders are spread over small holder objects under the same parent instead of piled on one. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.TubeTrackerEvents,One tube listener for all beavers,Mod Settings box
+LoadSpeed.TubeTrackerEvents.Tip,Beavers' tube trackers share one listener for new and removed objects instead of each hearing about every object. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.ButtressEvents,Japanese Buttress: nearby events only,Mod Settings box
+LoadSpeed.ButtressEvents.Tip,Japanese Buttress pieces hear only about blocks next to them instead of every block placed. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.MergeableDefer,Bobingabout merged models once,Mod Settings box
+LoadSpeed.MergeableDefer.Tip,Bobingabout's fences and walls pick their joined model once after a load instead of again for every neighbour placed. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.BuildingModelDefer,Building models set once after load,Mod Settings box
+LoadSpeed.BuildingModelDefer.Tip,"Buildings pick finished, unfinished or uncovered models once after a load instead of again for every neighbour placed. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.DynamicModelNames,Bobingabout colour variants: names read once,Mod Settings box
+LoadSpeed.DynamicModelNames.Tip,Bobingabout's colour and style variants read each part's name once while a building is set up. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.YielderRangeIndex,Farms and gatherers: nearby objects only,Mod Settings box
+LoadSpeed.YielderRangeIndex.Tip,"Farms, gatherers and scavengers hear only about new plants and ruins inside their range instead of every object. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.LazyPlantingPreviews,Planting previews built when first shown,Mod Settings box
+LoadSpeed.LazyPlantingPreviews.Tip,Planting spot previews are built when planting mode first shows them instead of all at load. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.DirectSaveJson,Saves skip a second copy of the world,Mod Settings box
+LoadSpeed.DirectSaveJson.Tip,"Saving writes the game's collected world straight to the file, without first copying it into a second JSON tree. Same bytes. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.TypeCache,Faster mod checks at start,Mod Settings box
+LoadSpeed.TypeCache.Tip,"Speed Load looks up the other mods it works with by exact name, once, instead of searching every loaded type when a mod is not installed. About 1 s less at game start. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.ModelTagStrip,Lighter model copies,Mod Settings box
+LoadSpeed.ModelTagStrip.Tip,"Placed objects no longer carry the model-name tag that only the game's model optimizer reads, once per model part (1.8 million on a large save). Less memory, faster loading. Same models. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.MeshCopies,Leftover model copies removed,Mod Settings box
+LoadSpeed.MeshCopies.Tip,Preparing a building's model makes up to three working copies of it. They are removed once the model is ready instead of staying in memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.ModelFiles,Model files read when needed,Mod Settings box
+LoadSpeed.ModelFiles.Tip,Mods' model files are read again from disk when a model is made instead of staying in memory for the whole session. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.PreviewMap,Placement preview map made when needed,Mod Settings box
+LoadSpeed.PreviewMap.Tip,"The second copy of the map that placement previews use is made when you first preview a building, not at load. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.TrimMap,Map without empty upper layers,Mod Settings box
+LoadSpeed.TrimMap.Tip,The game's block map leaves out the height layers above your highest building and grows when you build higher. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.TrackSigns,Train track signs made when needed,Mod Settings box
+LoadSpeed.TrackSigns.Tip,One-way train tracks without a signal do not carry hidden signal posts. They are made when you set a direction or signal. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.SlimVariants,Joined shapes made when needed,Mod Settings box
+LoadSpeed.SlimVariants.Tip,"Bobingabout-style levees, walls and covers only create the joined shape they show, not every hidden one. Less memory, faster loading on saves with many of them. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.ViewFill,Joined shapes made when first seen,Mod Settings box
+LoadSpeed.ViewFill.Tip,"After a load, Bobingabout-style levees, walls and covers get their shape when that part of the map first comes into view. Less memory, faster loading. Needs ""Joined shapes made when needed"". Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.ShapeRoots,Hidden shape holders left out,Mod Settings box
+LoadSpeed.ShapeRoots.Tip,"Joined levees, walls and covers do not keep an empty object for each shape they could have. It is made when the shape is needed. Less memory. Needs ""Joined shapes made when needed"". Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.LazyUnfinished,Construction models made when needed,Mod Settings box
+LoadSpeed.LazyUnfinished.Tip,"A finished building no longer carries its hidden construction stages; they are created if the building ever shows them. Less memory, faster loading. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.LazyStatusIcons,Status icons made when needed,Mod Settings box
+LoadSpeed.LazyStatusIcons.Tip,"A building's floating status icon is created the first time it has something to show, not for every building at load. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.NavMeshLists,Smaller navigation lists,Mod Settings box
+LoadSpeed.NavMeshLists.Tip,Each building keeps its path links once instead of twice; the second list is made when the building is removed. Less memory. With T3MP this only applies when another mod has already switched off T3MP's own navigation shortcut. Same paths. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.NavMeshPack,Packed navigation links,Mod Settings box
+LoadSpeed.NavMeshPack.Tip,"The path links each building keeps are stored in about a quarter of the space and unpacked when the game or another mod reads them. Needs ""Smaller navigation lists"". Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.NavShare,Path data shared,Mod Settings box
+LoadSpeed.NavShare.Tip,The game keeps three copies of its path network. Parts that are the same in all three are kept once until something changes. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.BlueprintText,Blueprint text kept compressed,Mod Settings box
+LoadSpeed.BlueprintText.Tip,The text of all building and item definitions is kept compressed after loading and unpacked when something asks for it. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.AsyncSave,Saves written in the background,Mod Settings box
+LoadSpeed.AsyncSave.Tip,"Saving from the save box or a queued autosave only pauses the game to collect the world; writing, compressing and storing the file happen in the background. Same save contents. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.MoreModLogsClock,More Mod Logs: cheap clock,Mod Settings box
+LoadSpeed.MoreModLogsClock.Tip,More Mod Logs times calls with a clock that skips the time-zone lookup; the logged times are the same. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.XRayShadows,X-Ray mod: the ground keeps its shadows,Mod Settings box
+LoadSpeed.XRayShadows.Tip,"Without this, the ground stops casting shadows after you use X-Ray mode, until you load the save again. Only does something when the X-Ray mod is installed. Applies the next time you turn X-Ray mode on; no restart needed.",Tooltip of the box
+LoadSpeed.T3mpWrapperCache,T3MP: event wrappers built once,Mod Settings box
+LoadSpeed.T3mpWrapperCache.Tip,T3MP's fast event wrappers are made once per event type instead of by reflection for every subscription. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.NaturalTemplate,Plant growth models start hidden,Mod Settings box
+LoadSpeed.NaturalTemplate.Tip,Trees and crops start with their growth-stage models already hidden. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.HeapGiveBack,Give empty memory back to Windows,Mod Settings box
+LoadSpeed.HeapGiveBack.Tip,"After loading, memory the game reserved but no longer uses is returned to Windows once. Loading may take a few seconds longer. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.UnityGiveBack,Give Unity's empty memory back to Windows,Mod Settings box
+LoadSpeed.UnityGiveBack.Tip,"After loading, empty space in Unity's own memory is returned to Windows once, after the other background work of the load is done. Loading may take a few seconds longer. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.TextureCopies,Textures of mods kept once,Mod Settings box
+LoadSpeed.TextureCopies.Tip,Pictures from mod files are kept on the graphics card only. The copy in normal memory is read again from the file when something needs it. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.FinalMeshes,Finished models kept once,Mod Settings box
+LoadSpeed.FinalMeshes.Tip,"Finished building models are kept on the graphics card only. When a mod needs to read one, it is read back from there. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.EarlyMeshes,Spare model copies freed during the load,Mod Settings box
+LoadSpeed.EarlyMeshes.Tip,"The spare copies of finished building models are freed during the load instead of after it, so the load needs less memory at its peak. Needs the option above. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.EarlyTextures,Spare mod picture copies freed during the load,Mod Settings box
+LoadSpeed.EarlyTextures.Tip,"The spare copies of mod pictures are freed while the load runs instead of after it, so the load needs less memory at its peak. Needs ""Textures of mods kept once"". Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.EarlyGiveBack,Freed space given back to Windows during the load,Mod Settings box
+LoadSpeed.EarlyGiveBack.Tip,"Memory freed by the spare copies above is given back to Windows while the load runs instead of after it, so the load needs less memory at its peak. Needs ""Give Unity's empty memory back to Windows"" and one of the spare copy options above. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.BundleTextures,Bundle textures kept once,Mod Settings box
+LoadSpeed.BundleTextures.Tip,Compressed pictures from asset bundles are kept in a temporary file on disk and read back when something needs them. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.BundleModels,Bundle models kept once,Mod Settings box
+LoadSpeed.BundleModels.Tip,Compressed model data from asset bundles is kept in a temporary file on disk and read back when something needs it. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.TrackMarkers,Train track markers made when shown,Mod Settings box
+LoadSpeed.TrackMarkers.Tip,The markers of train track sections are made the first time the section overlay is shown. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.OutlandLists,TimberShine landscape data freed,Mod Settings box
+LoadSpeed.OutlandLists.Tip,The working data TimberShine used to build the landscape is freed once the landscape stands. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.TrimAfterLoad,Working set trimmed once after load,Mod Settings box
+LoadSpeed.TrimAfterLoad.Tip,"Once after loading, Windows takes the pages the game is not using out of its working set. This does not free memory: the game's private memory stays the same, and unused pages may be written to the page file, so using them again later takes some time. Less working set only. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.FreeOldCity,Previous world freed on reload,Mod Settings box
+LoadSpeed.FreeOldCity.Tip,"On a reload, the UI of the previous world is released before the new world loads, so the old world can be freed. Skipped when the pathfinding mod's own drain is on. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.OldCityLists,Previous city dropped from other mods' lists,Mod Settings box
+LoadSpeed.OldCityLists.Tip,"Any mod: on a reload, objects of the previous city that a mod's own lists still hold are removed, so the previous city can be freed. Less memory after a reload. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.OldCityDeep,Previous city dropped from inside other mods,Mod Settings box
+LoadSpeed.OldCityDeep.Tip,"Any mod: also looks inside other mods' own objects, value lists and event handlers for the previous city on a reload. Less memory after a reload. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.OldCityStatics,Previous city released from other mods' direct links,Mod Settings box
+LoadSpeed.OldCityStatics.Tip,Any mod: clears the links other mods keep to parts of the previous city on a reload. Needs the option above. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.LoadCollections,Fewer memory clean-ups while loading,Mod Settings box
+LoadSpeed.LoadCollections.Tip,"Memory clean-ups stop the whole game for seconds each time. While a save loads they run only after 1 GB of new memory, or sooner when the PC is low on memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.StrictCollections,No hidden memory clean-ups while loading,Mod Settings box
+LoadSpeed.StrictCollections.Tip,The game starts some memory clean-ups even when they are paused. This holds those back too while a save loads. Needs the box above. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.ReloadCollect,Previous city's memory reused on reload,Mod Settings box
+LoadSpeed.ReloadCollect.Tip,"When you load a save from inside a city, the memory of the old city is cleaned up before the new one loads, so the game needs less memory. The clean-up can take a few seconds. Needs ""Previous city dropped from other mods' lists"". Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.OldCityLinks,Previous city taken apart on reload,Mod Settings box
+LoadSpeed.OldCityLinks.Tip,"When you load a save from inside a city, the links between the old city's removed parts are cut, so one leftover link can't keep the whole old city in memory. Needs the option above. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.EmptyOldCity,Previous world emptied on reload,Mod Settings box
+LoadSpeed.EmptyOldCity.Tip,"On a reload, if the previous world is still alive, its game services are emptied so that only small shells remain. Experimental. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.EventDispatch,Any mod: faster event announcements,Mod Settings box
+LoadSpeed.EventDispatch.Tip,"When something happens in the city, the game tells every building and mod that asked to know. The list of who to tell is kept ready. Same listeners, same order. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.TextPrefix,Any mod: faster file name checks,Mod Settings box
+LoadSpeed.TextPrefix.Tip,Checks whether a plain name starts with another are done letter by letter instead of with language rules. Same answers. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.LocalClock,Any mod: cheap clock,Mod Settings box
+LoadSpeed.LocalClock.Tip,The local time is worked out without looking up the time zone on every call. Same time. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.BlueprintProperties,Any mod: blueprint fields remembered,Mod Settings box
+LoadSpeed.BlueprintProperties.Tip,The fields of each kind of blueprint are looked up once instead of for every blueprint. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.ComponentLookup,Any mod: faster part lookup,Mod Settings box
+LoadSpeed.ComponentLookup.Tip,Finding a part of a building or beaver compares part types directly. Same parts. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.SpriteOutlines,Any mod: simple picture outlines,Mod Settings box
+LoadSpeed.SpriteOutlines.Tip,Pictures that mods make while loading get a rectangle instead of a traced outline. They look the same. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.ModelNumbers,Any building: model numbers read directly,Mod Settings box
+LoadSpeed.ModelNumbers.Tip,The numbers in model files are read in one step. Same numbers. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.HiddenParts,Any building: hidden parts made when shown,Mod Settings box
+LoadSpeed.HiddenParts.Tip,Parts that start hidden are left out of each copy of a building and added the moment something shows them. Less memory and shorter loads. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box

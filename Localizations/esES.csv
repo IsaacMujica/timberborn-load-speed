@@ -1,0 +1,143 @@
+ID,Text,Comment
+LoadSpeed.GraphCount,Conteo rápido de redes de energía,Mod Settings box
+LoadSpeed.GraphCount.Tip,Cuenta los nodos de las redes de energía directamente en vez de recorrerlos en cada unión. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.GraphUnion,Unión rápida de redes de energía,Mod Settings box
+LoadSpeed.GraphUnion.Tip,Une las redes de energía pasando la más pequeña a la más grande. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.PathChildIndex,Índice de modelos de caminos,Mod Settings box
+LoadSpeed.PathChildIndex.Tip,Encuentra las partes de los modelos de caminos por nombre en un índice. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.TerrainBlockers,Avisos directos a bloqueadores de terreno,Mod Settings box
+LoadSpeed.TerrainBlockers.Tip,Envía los avisos de construcción solo a los bloqueadores de terreno junto al edificio. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.PathTemplate,Variantes de caminos ocultas desde el inicio,Mod Settings box
+LoadSpeed.PathTemplate.Tip,Los caminos empiezan con las variantes de modelo que no usan ya ocultas. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.LazyPathModels,Modelos de caminos y tubos creados al mostrarse,Mod Settings box
+LoadSpeed.LazyPathModels.Tip,"Cada camino y tubo deja vacíos los modelos que no muestra y llena uno cuando el juego lo muestra. Menos memoria y carga más rápida. Funciona mejor con ""Variantes de caminos ocultas desde el inicio"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.StageTemplate,Etapas de construcción ocultas desde el inicio,Mod Settings box
+LoadSpeed.StageTemplate.Tip,Los edificios empiezan con sus etapas de construcción ya ocultas. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.ColliderTemplate,Colisiones de modelos ocultos apagadas,Mod Settings box
+LoadSpeed.ColliderTemplate.Tip,Los edificios empiezan con las colisiones de sus modelos ocultos ya apagadas. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.LoadBar,Mejor barra de carga,Mod Settings box
+LoadSpeed.LoadBar.Tip,"Reemplaza la barra de carga de T3MP por una que sigue visible cuando el juego no está en primer plano y va debajo del texto de carga, sin tapar el consejo. Se aplica la próxima vez que inicies el juego.",Tooltip of the box
+LoadSpeed.LazyToolPreview,Vista previa de edificios creada al usarla,Mod Settings box
+LoadSpeed.LazyToolPreview.Tip,"La vista previa de cada edificio se crea la primera vez que lo eliges, no mientras carga la partida. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.FlatBannerIndex,Comprobación rápida de Flat Banner,Mod Settings box
+LoadSpeed.FlatBannerIndex.Tip,"Mientras carga la partida, Flat Banner revisa solo la casilla del estandarte en vez de todos los objetos del mundo. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.DecalEvent,Preparación rápida de Building Decal,Mod Settings box
+LoadSpeed.DecalEvent.Tip,"Los adornos de Building Decal se apuntan a su aviso de recarga en una lista, en vez de rehacer todo el aviso cada vez. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.TerrainColliders,Colisiones de terreno rápidas de TimberPhysics,Mod Settings box
+LoadSpeed.TerrainColliders.Tip,Las colisiones de terreno de TimberPhysics se reparten en objetos pequeños en vez de acumularse en uno solo. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.TubeTrackerEvents,Un solo aviso de tubos para todos los castores,Mod Settings box
+LoadSpeed.TubeTrackerEvents.Tip,"Los castores comparten un solo aviso de tubos nuevos y retirados, en vez de recibir cada uno los avisos de todos los objetos. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.ButtressEvents,Japanese Buttress: solo avisos cercanos,Mod Settings box
+LoadSpeed.ButtressEvents.Tip,"Las piezas de Japanese Buttress reciben solo los avisos de los bloques vecinos, no los de cada bloque colocado. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.MergeableDefer,Modelos unidos de Bobingabout una sola vez,Mod Settings box
+LoadSpeed.MergeableDefer.Tip,"Las vallas y muros de Bobingabout eligen su modelo unido una vez tras la carga, no otra vez por cada vecino colocado. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.BuildingModelDefer,Modelos de edificios elegidos una vez tras la carga,Mod Settings box
+LoadSpeed.BuildingModelDefer.Tip,"Los edificios eligen su modelo terminado, sin terminar o descubierto una vez tras la carga, no otra vez por cada vecino colocado. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.DynamicModelNames,Variantes de color de Bobingabout: nombres leídos una vez,Mod Settings box
+LoadSpeed.DynamicModelNames.Tip,Las variantes de color y estilo de Bobingabout leen el nombre de cada parte una sola vez al preparar un edificio. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.YielderRangeIndex,Granjas y recolectores: solo objetos cercanos,Mod Settings box
+LoadSpeed.YielderRangeIndex.Tip,"Granjas, recolectores y chatarreros reciben solo los avisos de plantas y ruinas nuevas dentro de su alcance, no los de todos los objetos. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.LazyPlantingPreviews,Vistas previas de plantación creadas al mostrarse,Mod Settings box
+LoadSpeed.LazyPlantingPreviews.Tip,"Las vistas previas de plantación se crean cuando el modo de plantar las muestra por primera vez, no todas durante la carga. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.DirectSaveJson,Guardar sin una segunda copia del mundo,Mod Settings box
+LoadSpeed.DirectSaveJson.Tip,"Al guardar, el mundo se escribe directamente en el archivo, sin copiarlo antes en memoria. El archivo es idéntico. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.TypeCache,Comprobación de mods más rápida al iniciar,Mod Settings box
+LoadSpeed.TypeCache.Tip,"Speed Load busca los otros mods con los que trabaja por su nombre exacto, una sola vez, en vez de revisar todo cuando un mod no está instalado. Alrededor de 1 s menos al iniciar el juego. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.ModelTagStrip,Copias de modelos más ligeras,Mod Settings box
+LoadSpeed.ModelTagStrip.Tip,"Los objetos colocados ya no llevan la etiqueta de nombre que solo lee el optimizador de modelos del juego, una por cada parte (1,8 millones en una partida grande). Menos memoria y carga más rápida. Los mismos modelos. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.MeshCopies,Copias sobrantes de modelos retiradas,Mod Settings box
+LoadSpeed.MeshCopies.Tip,"Preparar el modelo de un edificio crea hasta tres copias de trabajo. Se retiran cuando el modelo está listo, en vez de quedarse en memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.ModelFiles,Archivos de modelos leídos cuando hacen falta,Mod Settings box
+LoadSpeed.ModelFiles.Tip,"Los archivos de modelos de los mods se leen otra vez del disco al crear un modelo, en vez de quedarse en memoria toda la sesión. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.PreviewMap,Mapa de vista previa creado cuando hace falta,Mod Settings box
+LoadSpeed.PreviewMap.Tip,"La segunda copia del mapa que usan las vistas previas se crea la primera vez que vas a colocar un edificio, no durante la carga. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.TrimMap,Mapa sin capas altas vacías,Mod Settings box
+LoadSpeed.TrimMap.Tip,El mapa de bloques deja fuera las alturas por encima de tu edificio más alto y crece cuando construyes más arriba. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.TrackSigns,Señales de vías creadas cuando hacen falta,Mod Settings box
+LoadSpeed.TrackSigns.Tip,Las vías de tren de un solo sentido sin señal no llevan postes ocultos. Se crean al elegir un sentido o una señal. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.SlimVariants,Formas unidas creadas cuando hacen falta,Mod Settings box
+LoadSpeed.SlimVariants.Tip,"Los diques, muros y cubiertas al estilo de Bobingabout solo crean la forma unida que muestran, no todas las ocultas. Menos memoria y carga más rápida en partidas con muchos de ellos. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.ViewFill,Formas unidas creadas al verse por primera vez,Mod Settings box
+LoadSpeed.ViewFill.Tip,"Tras la carga, los diques, muros y cubiertas al estilo de Bobingabout reciben su forma cuando esa parte del mapa aparece en pantalla. Menos memoria y carga más rápida. Necesita ""Formas unidas creadas cuando hacen falta"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.ShapeRoots,Sin soportes de formas ocultas,Mod Settings box
+LoadSpeed.ShapeRoots.Tip,"Los diques, muros y cubiertas unidos no guardan un objeto vacío por cada forma posible. Se crea cuando la forma hace falta. Menos memoria. Necesita ""Formas unidas creadas cuando hacen falta"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.LazyUnfinished,Modelos de construcción creados cuando hacen falta,Mod Settings box
+LoadSpeed.LazyUnfinished.Tip,Un edificio terminado ya no lleva ocultas sus etapas de construcción; se crean si alguna vez las muestra. Menos memoria y carga más rápida. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.LazyStatusIcons,Iconos de estado creados cuando hacen falta,Mod Settings box
+LoadSpeed.LazyStatusIcons.Tip,"El icono flotante de un edificio se crea la primera vez que tiene algo que mostrar, no para todos los edificios durante la carga. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.NavMeshLists,Listas de navegación más pequeñas,Mod Settings box
+LoadSpeed.NavMeshLists.Tip,Cada edificio guarda sus conexiones de caminos una vez en lugar de dos; la segunda lista se crea al retirar el edificio. Menos memoria. Con T3MP solo se aplica cuando otro mod ya apagó el atajo de navegación propio de T3MP. Los mismos caminos. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.NavMeshPack,Conexiones de caminos comprimidas,Mod Settings box
+LoadSpeed.NavMeshPack.Tip,"Las conexiones de caminos de cada edificio ocupan cerca de la cuarta parte y se descomprimen cuando el juego u otro mod las lee. Necesita ""Listas de navegación más pequeñas"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.NavShare,Datos de caminos compartidos,Mod Settings box
+LoadSpeed.NavShare.Tip,El juego guarda tres copias de su red de caminos. Las partes iguales en las tres se guardan una vez hasta que algo cambia. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.BlueprintText,Texto de definiciones comprimido,Mod Settings box
+LoadSpeed.BlueprintText.Tip,El texto de las definiciones de edificios y objetos queda comprimido tras la carga y se descomprime cuando algo lo pide. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.AsyncSave,Guardado en segundo plano,Mod Settings box
+LoadSpeed.AsyncSave.Tip,"Guardar desde la ventana de guardado o el autoguardado solo pausa el juego para reunir los datos del mundo; escribir, comprimir y guardar el archivo ocurre en segundo plano. El mismo contenido. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.MoreModLogsClock,More Mod Logs: reloj ligero,Mod Settings box
+LoadSpeed.MoreModLogsClock.Tip,More Mod Logs mide las llamadas con un reloj que no busca la zona horaria; los tiempos registrados son los mismos. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.XRayShadows,Mod X-Ray: el suelo conserva sus sombras,Mod Settings box
+LoadSpeed.XRayShadows.Tip,"Sin esto, el suelo deja de proyectar sombras después de usar el modo X-Ray, hasta que cargas la partida otra vez. Solo hace algo si el mod X-Ray está instalado. Se aplica la próxima vez que actives el modo X-Ray; no hace falta reiniciar.",Tooltip of the box
+LoadSpeed.T3mpWrapperCache,T3MP: avisos preparados una sola vez,Mod Settings box
+LoadSpeed.T3mpWrapperCache.Tip,"Los avisos rápidos de T3MP se preparan una vez por tipo, no otra vez en cada suscripción. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.NaturalTemplate,Etapas de plantas ocultas desde el inicio,Mod Settings box
+LoadSpeed.NaturalTemplate.Tip,Los árboles y cultivos empiezan con los modelos de sus etapas de crecimiento ya ocultos. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.HeapGiveBack,Devolver memoria vacía a Windows,Mod Settings box
+LoadSpeed.HeapGiveBack.Tip,"Tras la carga, la memoria que el juego reservó y ya no usa se devuelve a Windows una vez. La carga puede tardar unos segundos más. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.UnityGiveBack,Devolver la memoria vacía de Unity a Windows,Mod Settings box
+LoadSpeed.UnityGiveBack.Tip,"Tras la carga, el espacio vacío en la memoria propia de Unity se devuelve a Windows una vez, cuando termina el resto del trabajo en segundo plano. La carga puede tardar unos segundos más. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.TextureCopies,Texturas de mods guardadas una sola vez,Mod Settings box
+LoadSpeed.TextureCopies.Tip,Las imágenes de los mods se guardan solo en la tarjeta gráfica. La copia en memoria normal se lee otra vez del archivo cuando algo la necesita. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.FinalMeshes,Modelos terminados guardados una sola vez,Mod Settings box
+LoadSpeed.FinalMeshes.Tip,"Los modelos de edificios terminados se guardan solo en la tarjeta gráfica. Cuando un mod necesita leer uno, se recupera desde allí. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.EarlyMeshes,Copias de modelos liberadas durante la carga,Mod Settings box
+LoadSpeed.EarlyMeshes.Tip,"Las copias sobrantes de los modelos de edificios se liberan durante la carga y no después, así la carga necesita menos memoria en su punto más alto. Necesita ""Modelos terminados guardados una sola vez"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.EarlyTextures,Copias de imágenes de mods liberadas durante la carga,Mod Settings box
+LoadSpeed.EarlyTextures.Tip,"Las copias sobrantes de las imágenes de mods se liberan durante la carga y no después, así la carga necesita menos memoria en su punto más alto. Necesita ""Texturas de mods guardadas una sola vez"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.EarlyGiveBack,Espacio liberado devuelto a Windows durante la carga,Mod Settings box
+LoadSpeed.EarlyGiveBack.Tip,"La memoria que liberan las copias sobrantes de arriba se devuelve a Windows durante la carga y no después, así la carga necesita menos memoria en su punto más alto. Necesita ""Devolver la memoria vacía de Unity a Windows"" y una de las opciones de copias de arriba. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.BundleTextures,Texturas de paquetes guardadas una sola vez,Mod Settings box
+LoadSpeed.BundleTextures.Tip,Las imágenes comprimidas de los paquetes de recursos se guardan en un archivo temporal en el disco y se leen cuando algo las necesita. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.BundleModels,Modelos de paquetes guardados una sola vez,Mod Settings box
+LoadSpeed.BundleModels.Tip,Los modelos comprimidos de los paquetes de recursos se guardan en un archivo temporal en el disco y se leen cuando algo los necesita. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.TrackMarkers,Marcadores de vías creados al mostrarse,Mod Settings box
+LoadSpeed.TrackMarkers.Tip,Los marcadores de los tramos de vía se crean la primera vez que se muestra la vista de tramos. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.OutlandLists,Datos del paisaje de TimberShine liberados,Mod Settings box
+LoadSpeed.OutlandLists.Tip,Los datos de trabajo con los que TimberShine crea el paisaje se liberan cuando el paisaje está listo. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.TrimAfterLoad,Memoria activa recortada una vez tras la carga,Mod Settings box
+LoadSpeed.TrimAfterLoad.Tip,"Una vez tras la carga, Windows retira de la memoria activa las páginas que el juego no está usando. Esto no libera memoria: la memoria privada del juego sigue igual, y las páginas sin uso pueden pasar al archivo de paginación, así que usarlas otra vez tarda un poco. Solo baja la memoria activa. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.FreeOldCity,Mundo anterior liberado al cargar otra partida,Mod Settings box
+LoadSpeed.FreeOldCity.Tip,"Al cargar desde una partida abierta, la interfaz del mundo anterior se suelta antes de cargar el nuevo, para que el anterior se pueda liberar. Se omite cuando el mod de pathfinding ya lo hace. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.OldCityLists,Ciudad anterior retirada de las listas de otros mods,Mod Settings box
+LoadSpeed.OldCityLists.Tip,"Cualquier mod: al cargar desde una partida abierta, se retiran los objetos de la ciudad anterior que otros mods aún tienen en sus listas, para que se pueda liberar. Menos memoria después de cargar otra vez. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.OldCityDeep,Ciudad anterior retirada del interior de otros mods,Mod Settings box
+LoadSpeed.OldCityDeep.Tip,"Cualquier mod: también busca la ciudad anterior dentro de los objetos, listas y avisos de otros mods al cargar desde una partida abierta. Menos memoria después de cargar otra vez. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.OldCityStatics,Ciudad anterior soltada de los enlaces directos de otros mods,Mod Settings box
+LoadSpeed.OldCityStatics.Tip,"Cualquier mod: borra los enlaces que otros mods guardan a partes de la ciudad anterior al cargar desde una partida abierta. Necesita ""Ciudad anterior retirada del interior de otros mods"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.LoadCollections,Menos limpiezas de memoria durante la carga,Mod Settings box
+LoadSpeed.LoadCollections.Tip,"Cada limpieza de memoria detiene todo el juego unos segundos. Mientras carga una partida solo ocurren tras 1 GB de memoria nueva, o antes si al PC le queda poca memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.StrictCollections,Sin limpiezas de memoria ocultas durante la carga,Mod Settings box
+LoadSpeed.StrictCollections.Tip,"El juego inicia algunas limpiezas de memoria aunque estén en pausa. Esto también las detiene mientras carga una partida. Necesita ""Menos limpiezas de memoria durante la carga"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.ReloadCollect,Memoria de la ciudad anterior reutilizada,Mod Settings box
+LoadSpeed.ReloadCollect.Tip,"Cuando cargas una partida desde una ciudad abierta, la memoria de la ciudad anterior se limpia antes de cargar la nueva, así el juego necesita menos memoria. La limpieza puede tardar unos segundos. Necesita ""Ciudad anterior retirada de las listas de otros mods"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.OldCityLinks,Ciudad anterior desarmada al cargar otra,Mod Settings box
+LoadSpeed.OldCityLinks.Tip,"Cuando cargas una partida desde una ciudad abierta, se cortan los enlaces entre las partes retiradas de la ciudad anterior, para que un enlace olvidado no la mantenga entera en memoria. Necesita ""Memoria de la ciudad anterior reutilizada"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.EmptyOldCity,Mundo anterior vaciado al cargar otra partida,Mod Settings box
+LoadSpeed.EmptyOldCity.Tip,"Al cargar desde una partida abierta, si el mundo anterior sigue en memoria, se vacían sus servicios para que solo queden restos pequeños. Experimental. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.EventDispatch,Cualquier mod: avisos más rápidos,Mod Settings box
+LoadSpeed.EventDispatch.Tip,"Cuando algo ocurre en la ciudad, el juego avisa a cada edificio y mod que lo pidió. La lista de a quién avisar se mantiene lista. Los mismos avisos, en el mismo orden. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.TextPrefix,Cualquier mod: comprobación rápida de nombres de archivo,Mod Settings box
+LoadSpeed.TextPrefix.Tip,"Para saber si un nombre simple empieza con otro, se comparan letra por letra en vez de usar reglas de idioma. Las mismas respuestas. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.LocalClock,Cualquier mod: reloj ligero,Mod Settings box
+LoadSpeed.LocalClock.Tip,La hora local se calcula sin buscar la zona horaria en cada llamada. La misma hora. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.BlueprintProperties,Cualquier mod: campos de definiciones recordados,Mod Settings box
+LoadSpeed.BlueprintProperties.Tip,"Los campos de cada tipo de definición se buscan una vez, no otra vez por cada una. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.ComponentLookup,Cualquier mod: búsqueda de partes más rápida,Mod Settings box
+LoadSpeed.ComponentLookup.Tip,Para encontrar una parte de un edificio o castor se comparan los tipos directamente. Las mismas partes. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.SpriteOutlines,Cualquier mod: contornos simples de imágenes,Mod Settings box
+LoadSpeed.SpriteOutlines.Tip,Las imágenes que los mods crean durante la carga usan un rectángulo en vez de un contorno trazado. Se ven igual. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.ModelNumbers,Cualquier edificio: números de modelos leídos directamente,Mod Settings box
+LoadSpeed.ModelNumbers.Tip,Los números de los archivos de modelos se leen en un solo paso. Los mismos números. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.HiddenParts,Cualquier edificio: partes ocultas creadas al mostrarse,Mod Settings box
+LoadSpeed.HiddenParts.Tip,Las partes que empiezan ocultas se dejan fuera de cada copia de un edificio y se añaden en cuanto algo las muestra. Menos memoria y cargas más cortas. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box

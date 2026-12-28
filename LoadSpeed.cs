@@ -63,6 +63,8 @@ namespace LoadSpeed
             OrdinalAssetPaths.Enabled = args.Contains("-loadSpeedOrdinalAssetPaths"); // 2026-12-21 17:11: patching the closed iterator broke the shared generic code (InvalidCastException in AssetLoader, 0/7); off until redone
             OrdinalAssetPaths.Verify = args.Contains("-loadSpeedVerify");
             MergeableDefer.Enabled = LoadSpeedSettings.Stored("MergeableDefer") && !args.Contains("-loadSpeedNoMergeableDefer");
+            SelfCheck.On = args.Contains("-loadSpeedSelfCheck"); // lines for the scripted in-game checks
+            XRayShadows.Allowed = !args.Contains("-loadSpeedNoXRayShadows");
             ButtressEvents.Enabled = LoadSpeedSettings.Stored("ButtressEvents") && !args.Contains("-loadSpeedNoButtressEvents");
             TubeTrackerEvents.Enabled = LoadSpeedSettings.Stored("TubeTrackerEvents") && !args.Contains("-loadSpeedNoTubeTrackerEvents");
             TubeTrackerEvents.DeferInLoad = !args.Contains("-loadSpeedNoTubeLoadDefer");
@@ -71,6 +73,7 @@ namespace LoadSpeed
             TrackSigns.Enabled = LoadSpeedSettings.Stored("TrackSigns") && !args.Contains("-loadSpeedNoTrackSigns");
             SlimVariants.Enabled = LoadSpeedSettings.Stored("SlimVariants") && !args.Contains("-loadSpeedNoSlimVariants");
             SlimVariants.Unfinished = LoadSpeedSettings.Stored("LazyUnfinished") && !args.Contains("-loadSpeedNoLazyUnfinished");
+            SlimVariants.Moving = args.Contains("-loadSpeedMovingUnfinished"); // no player setting until it has passed its own check in the game
             SlimVariants.FirstShape = SlimVariants.Enabled && !args.Contains("-loadSpeedNoSlimFirstShape");
             SlimVariants.ShapeRoots = LoadSpeedSettings.Stored("ShapeRoots") && !args.Contains("-loadSpeedNoShapeRoots");
             SlimVariants.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedVerifySlimVariants");
@@ -155,8 +158,9 @@ namespace LoadSpeed
                 Install("Building Decal reload handlers kept in a list (enabled=" + DecalEventList.Enabled + ")", null, () => DecalEventList.Install(harmony));
                 Install("Bobingabout mergeable models (enabled=" + MergeableDefer.Enabled + ") and building model visibility (enabled=" + MergeableDefer.Buildings + ") set once after load", null, () => MergeableDefer.Install(harmony));
                 Install("Japanese Buttress events only for nearby buttresses (enabled=" + ButtressEvents.Enabled + ")", null, () => ButtressEvents.Install(harmony));
+                Install("X-Ray mod: the ground keeps its shadows (enabled=" + XRayShadows.Enabled + ")", null, () => XRayShadows.Install(harmony));
                 Install("event subscriber census (enabled=" + EventCensus.Enabled + ")", null, () => EventCensus.Install(harmony));
-                Install("hidden shape variants left out of templates (enabled=" + SlimVariants.Enabled + "), hidden parts of any building (enabled=" + SlimVariants.HiddenParts + "), empty shape holders left out (enabled=" + SlimVariants.ShapeRoots + ") and construction models made when shown (enabled=" + SlimVariants.Unfinished + ")", null, () => SlimVariants.Install(harmony));
+                Install("hidden shape variants left out of templates (enabled=" + SlimVariants.Enabled + "), hidden parts of any building (enabled=" + SlimVariants.HiddenParts + "), empty shape holders left out (enabled=" + SlimVariants.ShapeRoots + ") and construction models made when shown (enabled=" + SlimVariants.Unfinished + "), also with moving parts (enabled=" + (SlimVariants.Unfinished && SlimVariants.Moving) + ")", null, () => SlimVariants.Install(harmony));
                 Install("train track signs made when used (enabled=" + TrackSigns.Enabled + ")", null, () => TrackSigns.Install(harmony));
                 Install("joined shapes made when first in view (enabled=" + ViewFill.Enabled + ")", null, () => ViewFill.Install(harmony));
                 Install("status icons made when first shown (enabled=" + LazyStatusIcons.Enabled + ")", null, () => LazyStatusIcons.Install(harmony));

@@ -14,7 +14,7 @@ namespace LoadSpeed
     // out of the game's cached template into an inactive stash. Later entities are cloned with empty variant roots. When
     // a variant becomes the current shape, its children are cloned from the stash and added to the same lists.
     //
-    // A template stays stock when anything about its variants cannot be replayed: a field or collection other than a list
+    // A template stays stock when anything about its variants cannot be replayed: a component that needs the game's services, a field or collection other than a list
     // that points into them, a component that looks one of their objects up by name, a collider in them (path and tube holders
     // excepted: their collider states are replayed by Fill), or an object
     // that Awake changed. Building previews are always filled completely.
@@ -22,14 +22,16 @@ namespace LoadSpeed
     // The same is done with a building's unfinished model (construction stages and base), which a finished building never
     // shows: switch "LazyUnfinished". It is filled when the game is about to show it, when construction progress picks a
     // stage, when a doorstep is put into it, or once per template to measure how high its status icon must float.
+    // An unfinished model with moving parts (launch flag -loadSpeedMovingUnfinished) is copied by the game's own instantiator, which gives
+    // each animator the services it needs before it wakes.
     // Its colliders are no obstacle: the game looks them up under the model each time it shows or hides it.
     internal static class SlimVariants
     {
-        internal static bool Enabled, Unfinished, FirstShape, Verify, ShapeRoots, HiddenParts;
+        internal static bool Enabled, Unfinished, Moving, FirstShape, Verify, ShapeRoots, HiddenParts;
         internal static long HiddenTemplates, HiddenRoots, HiddenDropped, HiddenObjectsLeftOut, HiddenFilled;
         internal static long RootTemplates, RootsLeftOut, RootsMade, RootFailures;
         internal static long FirstFilled, FirstEmpty;
-        internal static long UnfinishedTemplates, UnfinishedStock, UnfinishedFilled, UnfinishedMeasured;
+        internal static long UnfinishedTemplates, UnfinishedStock, UnfinishedFilled, UnfinishedMeasured, MovingTemplates, MovingFilled;
         internal static long Templates, StockTemplates, SlimEntities, Filled, Failures, Checked, Mismatches, LearnTicks, FillTicks, PaintMismatches;
 
         private const string HueTurn = "HueAndTurnX.Components.HueTurnComponent";
@@ -59,6 +61,7 @@ namespace LoadSpeed
             public int[] Layers;
             public bool[][] ColliderStates; // per transform, the enabled state of each collider in component order (path and tube holders)
             public bool Materials;
+            public bool Services; // copied by the game's instantiator: it has animators
             public bool Hidden; // HiddenParts: a root that starts hidden in every entity, made when first shown
             public int Objects; // transforms below the root (hidden roots only)
             public readonly List<Target> Targets = new List<Target>();
@@ -86,6 +89,9 @@ namespace LoadSpeed
         private static FieldInfo cacheComponents, modelsArray, variationModels, variationModel, currentModel, variationsBlock, childMaterials, highlighted, highlightColorer, dynamicModels, dynamicCurrent;
         private static PropertyInfo prefabProp, gameObjectProp;
         private static MethodInfo getCached, addMaterials, findChildTransform, updateHighlight, setProperties;
+        private static FieldInfo baseInstantiator, gameInstantiator;
+        private static Type animatorType, nodeUpdaterType;
+        private static Bindito.Unity.IInstantiator services; // the loaded game's own instantiator; null when it was not found
         private static MethodInfo setMatching, addModel, getModel, findChild, findShape;
         private static int emission, grayscale, lighting;
         private static Type buildingModelType, visualizerType;
@@ -184,6 +190,12 @@ namespace LoadSpeed
             getCached = Need(AccessTools.Method(instantiator, "GetCachedTemplate"), "GetCachedTemplate");
             prefabProp = Need(AccessTools.Property(getCached.ReturnType, "Prefab"), "Prefab");
             findChildTransform = Need(AccessTools.Method(typeof(Timberborn.Common.GameObjectExtensions), "FindChildTransform"), "FindChildTransform");
+            // Moving parts of unfinished models. Not needed for anything else: when one is missing those models stay stock.
+            baseInstantiator = AccessTools.Field(instantiator, "_baseInstantiator");
+            gameInstantiator = baseInstantiator == null ? null : AccessTools.Field(baseInstantiator.FieldType, "_instantiator");
+            animatorType = Types.ByName("Timberborn.TimbermeshAnimations.TimbermeshAnimator");
+            nodeUpdaterType = Types.ByName("Timberborn.TimbermeshAnimations.NodeAnimationUpdater");
+            Moving &= Unfinished && gameInstantiator != null && animatorType != null && nodeUpdaterType != null;
             sharedReady = true;
         }
 
@@ -295,7 +307,7 @@ namespace LoadSpeed
         {
             Plans.Clear(); ByName.Clear(); Found.Clear(); Buffer.Clear(); Painted.Clear(); Mergeables.Clear(); FirstFilled = FirstEmpty = 0; checkedShapes = false; stashRoot = null; inPreview = learning = false; instantiating = 0;
             Templates = StockTemplates = SlimEntities = Filled = Failures = Checked = Mismatches = LearnTicks = FillTicks = PaintMismatches = 0;
-            UnfinishedTemplates = UnfinishedStock = UnfinishedFilled = UnfinishedMeasured = 0; measuring = false;
+            UnfinishedTemplates = UnfinishedStock = UnfinishedFilled = UnfinishedMeasured = MovingTemplates = MovingFilled = 0; measuring = false; services = null;
             standIn = lastEntity = null; lastPlan = null;
             Renderers.Clear(); matching = null; // per-use temporaries: they would hold the previous world's objects until the next use
             RootTemplates = RootsLeftOut = RootsMade = RootFailures = 0;
@@ -306,7 +318,7 @@ namespace LoadSpeed
         private static long Ms(long ticks) => ticks * 1000 / System.Diagnostics.Stopwatch.Frequency;
 
         internal static string Summary() => (Enabled || Unfinished || HiddenParts) && CheckFirstShapes() && CheckPaint()
-            ? $"slimTemplates={Templates} slimStockTemplates={StockTemplates} slimEntities={SlimEntities} slimFilled={Filled} slimLearnMs={Ms(LearnTicks)} slimFillMs={Ms(FillTicks)} slimFailures={Failures} slimFirstFilled={FirstFilled} slimShownEmpty={(FirstShape ? FirstEmpty.ToString() : "stock")} {(ShapeRoots ? $"shapeRoots=lazy rootTemplates={RootTemplates} rootsLeftOut={RootsLeftOut} rootsMade={RootsMade} rootFailures={RootFailures}" : "shapeRoots=stock")} {(Unfinished ? $"unfinishedTemplates={UnfinishedTemplates} unfinishedStock={UnfinishedStock} unfinishedFilled={UnfinishedFilled} unfinishedMeasured={UnfinishedMeasured}" : "unfinished=stock")} {(HiddenParts ? $"hiddenTemplates={HiddenTemplates} hiddenRoots={HiddenRoots} hiddenDropped={HiddenDropped} hiddenObjectsLeftOut={HiddenObjectsLeftOut} hiddenFilled={HiddenFilled}" : "hidden=stock")} slimMismatches={(Verify ? $"{Mismatches}/{Checked} slimPaintMismatches={PaintMismatches}/{Painted.Count}" : "unchecked")}"
+            ? $"slimTemplates={Templates} slimStockTemplates={StockTemplates} slimEntities={SlimEntities} slimFilled={Filled} slimLearnMs={Ms(LearnTicks)} slimFillMs={Ms(FillTicks)} slimFailures={Failures} slimFirstFilled={FirstFilled} slimShownEmpty={(FirstShape ? FirstEmpty.ToString() : "stock")} {(ShapeRoots ? $"shapeRoots=lazy rootTemplates={RootTemplates} rootsLeftOut={RootsLeftOut} rootsMade={RootsMade} rootFailures={RootFailures}" : "shapeRoots=stock")} {(Unfinished ? $"unfinishedTemplates={UnfinishedTemplates} unfinishedStock={UnfinishedStock} unfinishedFilled={UnfinishedFilled} unfinishedMeasured={UnfinishedMeasured} movingTemplates={(Moving ? MovingTemplates.ToString() : "stock")} movingFilled={MovingFilled}" : "unfinished=stock")} {(HiddenParts ? $"hiddenTemplates={HiddenTemplates} hiddenRoots={HiddenRoots} hiddenDropped={HiddenDropped} hiddenObjectsLeftOut={HiddenObjectsLeftOut} hiddenFilled={HiddenFilled}" : "hidden=stock")} slimMismatches={(Verify ? $"{Mismatches}/{Checked} slimPaintMismatches={PaintMismatches}/{Painted.Count}" : "unchecked")}"
             : "slimVariants=off";
 
         private static void PreviewStart() => inPreview = true;
@@ -327,6 +339,7 @@ namespace LoadSpeed
             {
                 if (!__result.activeInHierarchy) return; // not awake yet: learn from a later one
                 var start = System.Diagnostics.Stopwatch.GetTimestamp();
+                if (Moving && services == null) services = gameInstantiator.GetValue(baseInstantiator.GetValue(__instance)) as Bindito.Unity.IInstantiator;
                 Plans[__0] = Learn(__result, (GameObject)prefabProp.GetValue(getCached.Invoke(__instance, new[] { __0 })));
                 LearnTicks += System.Diagnostics.Stopwatch.GetTimestamp() - start;
                 return; // this one was made in full
@@ -362,7 +375,15 @@ namespace LoadSpeed
                 why = Learn(plan, entity, prefab, components, model, unfinished, signs, holders);
                 if (unfinished != null)
                 {
-                    if (why == null) ++UnfinishedTemplates;
+                    if (why == null)
+                    {
+                        ++UnfinishedTemplates;
+                        if (plan.Variants[plan.UnfinishedPath].Services)
+                        {
+                            ++MovingTemplates;
+                            Debug.Log($"[LoadSpeed] unfinished model of {prefab.name} has moving parts: made when needed by the game's instantiator");
+                        }
+                    }
                     else
                     {
                         // The unfinished model cannot be left out here; the joined shapes may still be.
@@ -445,7 +466,7 @@ namespace LoadSpeed
             }
             if (unfinished != null)
             {
-                var problem = AddVariant(plan, entity, prefab, unfinished, roots, true);
+                var problem = AddVariant(plan, entity, prefab, unfinished, roots, true, moving: services != null);
                 if (problem != null) return problem;
                 plan.UnfinishedPath = RelPath(entity.transform, unfinished.transform);
             }
@@ -572,6 +593,8 @@ namespace LoadSpeed
         private static string CandidateProblem(Transform top)
         {
             if (top.name == "#Unfinished" || top.name == "#Finished") return "the game's own building model"; // the game reads their children itself
+            var place = BeaverPlace(top);
+            if (place != null) return "places for beavers: " + place;
             foreach (var t in top.GetComponentsInChildren<Transform>(true))
             {
                 foreach (var c in t.GetComponents<Component>())
@@ -707,13 +730,45 @@ namespace LoadSpeed
             return rows.ToArray();
         }
 
-        private static string AddVariant(Plan plan, GameObject entity, GameObject prefab, GameObject root, Dictionary<GameObject, Variant> roots, bool colliders = false, bool pathHolder = false)
+        private static readonly Dictionary<Type, bool> Injected = new Dictionary<Type, bool>();
+
+        // True for a component that gets game services through an [Inject] method, such as the animator of a moving part.
+        // Only the game's own instantiator calls that method: a plain copy would throw as soon as it wakes.
+        internal static bool NeedsServices(Type type)
+        {
+            if (Injected.TryGetValue(type, out var needs)) return needs;
+            for (var t = type; t != null && t != typeof(MonoBehaviour) && !needs; t = t.BaseType)
+                needs = t.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+                    .Any(m => m.CustomAttributes.Any(a => a.AttributeType.Name == "InjectAttribute"));
+            return Injected[type] = needs;
+        }
+
+        // The game collects these places from all children once, when the building wakes (SlotRetriever), so parts added
+        // later are missed: a missing place breaks the building, or beavers stand in the wrong spot.
+        private static string BeaverPlace(Transform root) =>
+            root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith("#Slot#", StringComparison.Ordinal))?.name;
+
+        // The game's animator of a model and its moving nodes; a component of any other kind keeps the model stock.
+        internal static bool CanMove(Type type) => type == animatorType || type == nodeUpdaterType;
+
+        private static string AddVariant(Plan plan, GameObject entity, GameObject prefab, GameObject root, Dictionary<GameObject, Variant> roots, bool colliders = false, bool pathHolder = false, bool moving = false)
         {
             if (!root.transform.IsChildOf(entity.transform)) return "variant outside the building: " + root.name;
             var path = RelPath(entity.transform, root.transform);
             var source = prefab.transform.Find(path);
             if (source == null || plan.Variants.ContainsKey(path) || entity.transform.Find(path) != root.transform) return "variant path not unique: " + path;
             if (!colliders && root.GetComponentInChildren<Collider>(true) != null) return "collider in variant " + root.name;
+            var place = BeaverPlace(root.transform);
+            if (place != null) return "places for beavers: " + place;
+            var needsServices = false;
+            foreach (var part in root.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (part == null || !NeedsServices(part.GetType())) continue;
+                if (!moving || !CanMove(part.GetType())) return $"needs the game's services: {part.GetType().Name} on {part.name}";
+                needsServices = true;
+            }
+            // An animator collects its moving parts once, when it wakes: one at or above the root would never see parts added later.
+            if (needsServices && root.GetComponentInParent(animatorType, true) != null) return "an animator above the moving parts of " + root.name;
             var signature = Signature(root.transform, true);
             string stock = Signature(source, false, pathHolder), awake = Signature(root.transform, false, pathHolder);
             if (stock != awake) return $"variant {root.name} changed while it awoke: {FirstDifference(stock, awake)}";
@@ -721,6 +776,7 @@ namespace LoadSpeed
             roots[root] = plan.Variants[path] = new Variant
             {
                 Signature = signature,
+                Services = needsServices,
                 Active = all.Select(t => t.gameObject.activeSelf).ToArray(),
                 Layers = all.Select(t => t.gameObject.layer).ToArray(),
                 Drawn = all.Select(t => t.GetComponent<Renderer>() is Renderer r && r != null && r.enabled).ToArray(),
@@ -1040,8 +1096,9 @@ namespace LoadSpeed
             for (var i = 0; i < variant.Stash.childCount; ++i)
             {
                 var source = variant.Stash.GetChild(i).gameObject;
-                Object.Instantiate(source, root.transform, false).name = source.name;
+                (variant.Services ? services.Instantiate(source, root.transform) : Object.Instantiate(source, root.transform, false)).name = source.name;
             }
+            if (variant.Services) ++MovingFilled;
             var parts = Buffer;
             root.GetComponentsInChildren(true, parts);
             for (var i = 1; i < parts.Count; ++i)
@@ -1088,6 +1145,11 @@ namespace LoadSpeed
             if (hue != null) HueAfter(hue);
             LazyPathModels.OnFill(root);
             ++Filled;
+            if (SelfCheck.On && variant.Services)
+            {
+                var made = Signature(root.transform, true);
+                SelfCheck.Compare(TemplateName(entity), variant.Signature, made, () => FirstDifference(variant.Signature, made));
+            }
             FillTicks += System.Diagnostics.Stopwatch.GetTimestamp() - start;
         }
 
@@ -1247,6 +1309,7 @@ namespace LoadSpeed
             return $"{x.Length} parts became {y.Length}";
         }
 
+        // The pose of an animated node is left out: its animator sets it, in every copy.
         // Names, order, meshes, materials and poses below a variant root, and with full also layers and renderer switches
         // (those are replayed). Shown/hidden is handled apart.
         // ignoreFirstMaterial leaves the materials of the first renderer out (path holders: stock code sets it in Awake).
@@ -1270,7 +1333,8 @@ namespace LoadSpeed
                     if (!hideMaterials) sb.Append(string.Join(",", r.sharedMaterials.Select(m => m == null ? "null" : m.name.Replace(" (Instance)", ""))));
                 }
                 foreach (var col in t.GetComponents<Collider>()) sb.Append(" c=").Append(ColliderSignature(col));
-                sb.Append(" p=").Append(t.localPosition).Append(t.localRotation.eulerAngles).Append(t.localScale).Append(';');
+                if (nodeUpdaterType != null && t.GetComponent(nodeUpdaterType) != null) sb.Append(" p=animated;");
+                else sb.Append(" p=").Append(t.localPosition).Append(t.localRotation.eulerAngles).Append(t.localScale).Append(';');
             }
             return sb.ToString();
         }
