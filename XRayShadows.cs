@@ -14,7 +14,7 @@ namespace LoadSpeed
     {
         internal static bool Allowed = true; // false with -loadSpeedNoXRayShadows
         internal static bool Suspended; // SelfCheck only, for its run without the fix
-        internal static bool Enabled => Allowed && !Suspended && LoadSpeedSettings.Stored("XRayShadows");
+        internal static bool Enabled => Allowed && !Suspended && Switches.Stored("XRayShadows");
 
         internal static void Install(Harmony harmony)
         {

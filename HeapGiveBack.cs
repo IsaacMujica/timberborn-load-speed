@@ -37,10 +37,14 @@ namespace LoadSpeed
         private static List<byte[]> held; // set while a pass runs or goes on in slices
         private static int size;          // index in Sizes the pass has reached
         private static double sliceMs;    // time spent in slices
+        private static bool skipped;      // spare memory: only the collection ran
         private static long heapBefore;
 
         // True from the load's end until the pass has run; UnityGiveBack waits for it.
         internal static bool Pending => pending || held != null;
+
+        // True while the pass goes on in slices, one per frame.
+        internal static bool InSlices => held != null;
 
         // Test mode (EmptyOldCity): runs this give-back once more, on the next Tick.
         internal static void Rearm() { if (installed) { pending = true; loadEnd = Time.realtimeSinceStartup; } }
@@ -93,6 +97,8 @@ namespace LoadSpeed
             CollectMs = Spent(collectStart);
             OldCityLists.Report();
             if (!EmptyOldCity.OnFile) EmptyOldCity.Run(); // test mode runs it from EmptyOldCity.Tick instead
+            skipped = SpareMemory.Plenty();
+            if (skipped) { heapBefore = Profiler.GetMonoHeapSizeLong(); Finish(); return; }
             // The pass time limit starts here, after the collection.
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
             heapBefore = Profiler.GetMonoHeapSizeLong();
@@ -186,6 +192,7 @@ namespace LoadSpeed
             pending = false;
             held = null;
             sliceMs = 0;
+            skipped = false;
             GivenBytes = Arrays = Errors = 0;
             CollectMs = PassMs = WorkingSetBeforeMB = WorkingSetAfterMB = HeapGrowthMB = 0;
             Array.Clear(SizeArrays, 0, SizeArrays.Length);
@@ -205,7 +212,7 @@ namespace LoadSpeed
         }
 
         internal static string Summary() => installed
-            ? $"heapGiveBack={state} givenMB={(GivenBytes / MB).ToString("F0", CultureInfo.InvariantCulture)} arrays={Arrays} errors={Errors} sizes={SizesText()} collectMs={CollectMs.ToString("F0", CultureInfo.InvariantCulture)} passMs={PassMs.ToString("F0", CultureInfo.InvariantCulture)} sliceMs={sliceMs.ToString("F0", CultureInfo.InvariantCulture)} workingSetMB={WorkingSetBeforeMB.ToString("F0", CultureInfo.InvariantCulture)}->{WorkingSetAfterMB.ToString("F0", CultureInfo.InvariantCulture)} heapGrowthMB={HeapGrowthMB.ToString("F1", CultureInfo.InvariantCulture)}"
+            ? $"heapGiveBack={state} skipped={skipped} givenMB={(GivenBytes / MB).ToString("F0", CultureInfo.InvariantCulture)} arrays={Arrays} errors={Errors} sizes={SizesText()} collectMs={CollectMs.ToString("F0", CultureInfo.InvariantCulture)} passMs={PassMs.ToString("F0", CultureInfo.InvariantCulture)} sliceMs={sliceMs.ToString("F0", CultureInfo.InvariantCulture)} workingSetMB={WorkingSetBeforeMB.ToString("F0", CultureInfo.InvariantCulture)}->{WorkingSetAfterMB.ToString("F0", CultureInfo.InvariantCulture)} heapGrowthMB={HeapGrowthMB.ToString("F1", CultureInfo.InvariantCulture)}"
             : "heapGiveBack=" + state;
     }
 }

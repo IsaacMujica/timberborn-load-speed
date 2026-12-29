@@ -27,7 +27,7 @@ namespace LoadSpeed
         internal static double DuringLoadMs;
         // stock (not installed), unsupported (not Windows or no DiscardVirtualMemory), on
         private static string state = "stock", meshSource = "off";
-        private static bool installed, pending, passDone;
+        private static bool installed, pending, passDone, skipped;
         private static float loadEnd;
         private static MemoryReading.Snapshot before, after;
         private const long MaxBytesPersistent = 6L << 30, MaxBytesMesh = 4L << 30, Page = 4096;
@@ -72,6 +72,8 @@ namespace LoadSpeed
             var waiting = TextureCopies.Busy || BundleTextures.Busy || BundleModels.Busy || FinalMeshes.Busy || HeapGiveBack.Pending;
             if (waiting && Time.realtimeSinceStartup - loadEnd < MaxWaitSeconds) return;
             pending = false;
+            skipped = SpareMemory.Plenty();
+            if (skipped) { Debug.Log("[LoadSpeed] saved: " + Summary()); return; }
             Run("saved: ");
         }
 
@@ -79,7 +81,7 @@ namespace LoadSpeed
         // after the load, so Tick still runs the normal pass. The counters are shared; the byte limits count each run on its own.
         internal static void RunDuringLoad(string moment)
         {
-            if (!installed || state != "on" || !DuringLoad) return;
+            if (!installed || state != "on" || !DuringLoad || SpareMemory.Plenty()) return;
             Run("unity give-back during the load (" + moment + "): ");
             DuringLoadMs += PassMs;
         }
@@ -221,13 +223,14 @@ namespace LoadSpeed
         {
             pending = false;
             passDone = false;
+            skipped = false;
             GivenPersistent = GivenMesh = BlocksPersistent = BlocksMesh = Errors = 0;
             PassMs = ReservedGrowthMB = DuringLoadMs = 0;
             meshSource = "off";
         }
 
         internal static string Summary() => installed
-            ? $"unityGiveBack={state} givenMB={((GivenPersistent + GivenMesh) / MB).ToString("F0", CultureInfo.InvariantCulture)} givenPersistentMB={(GivenPersistent / MB).ToString("F0", CultureInfo.InvariantCulture)} givenMeshMB={(GivenMesh / MB).ToString("F0", CultureInfo.InvariantCulture)} blocksPersistent={BlocksPersistent} blocksMesh={BlocksMesh} meshSource={meshSource} errors={Errors} passMs={PassMs.ToString("F0", CultureInfo.InvariantCulture)} duringLoadMs={DuringLoadMs.ToString("F0", CultureInfo.InvariantCulture)} reservedGrowthMB={ReservedGrowthMB.ToString("F1", CultureInfo.InvariantCulture)} {(passDone ? MemoryReading.Format(before, after) : "pass=none")}"
+            ? $"unityGiveBack={state} skipped={skipped} givenMB={((GivenPersistent + GivenMesh) / MB).ToString("F0", CultureInfo.InvariantCulture)} givenPersistentMB={(GivenPersistent / MB).ToString("F0", CultureInfo.InvariantCulture)} givenMeshMB={(GivenMesh / MB).ToString("F0", CultureInfo.InvariantCulture)} blocksPersistent={BlocksPersistent} blocksMesh={BlocksMesh} meshSource={meshSource} errors={Errors} passMs={PassMs.ToString("F0", CultureInfo.InvariantCulture)} duringLoadMs={DuringLoadMs.ToString("F0", CultureInfo.InvariantCulture)} reservedGrowthMB={ReservedGrowthMB.ToString("F1", CultureInfo.InvariantCulture)} {(passDone ? MemoryReading.Format(before, after) : "pass=none")}"
             : "unityGiveBack=" + state;
     }
 }

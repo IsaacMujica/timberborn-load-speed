@@ -117,7 +117,7 @@ namespace LoadSpeed
                     Thread.Sleep(10);
                     if (round % 20 == 0) { freeMB = FreeMemoryMB(); Hold(run, freeMB); }
                     // A collection's cost grows with the heap, so the limit does too: with two cities in memory 1 GB alone was too often.
-                    var limit = freeMB >= 0 && freeMB < LowMemoryFreeMB ? Math.Max(LowMemoryLimit, floor / 8) : Math.Max(Math.Max(budget, floor / 2), Math.Min(freeMB >> 2, RoomyLimitMB) << 20);
+                    var limit = freeMB >= 0 && freeMB < LowMemoryFreeMB ? Math.Max(LowMemoryLimit, floor / 8) : Math.Max(Math.Max(budget, floor / 2), Math.Min(freeMB >> 2, SpareMemory.Plenty(freeMB) ? Math.Max(SpareMemory.RoomyMB, RoomyLimitMB) : RoomyLimitMB) << 20);
                     var used = GC.GetTotalMemory(false);
                     if (used < floor) floor = used;
                     if (used - floor < limit) continue;
@@ -156,7 +156,7 @@ namespace LoadSpeed
         }
 
         // Free physical or page-file memory in MB, the smaller of the two; -1 when unknown (not Windows or the call fails).
-        private static long FreeMemoryMB()
+        internal static long FreeMemoryMB()
         {
             try
             {
@@ -164,6 +164,19 @@ namespace LoadSpeed
                 if (!GlobalMemoryStatusEx(ref status)) return -1;
                 var free = (long)(Math.Min(status.ullAvailPhys, status.ullAvailPageFile) >> 20);
                 return PretendRoomMB > 0 ? Math.Min(free, Math.Max(0, PretendRoomMB - (long)MemoryReading.WorkingSetMB())) : free;
+            }
+            catch (Exception e) when (e is EntryPointNotFoundException || e is DllNotFoundException) { return -1; }
+        }
+
+        // Physical memory of the PC in MB; -1 when unknown. The test flag for a small PC lowers it too.
+        internal static long TotalMemoryMB()
+        {
+            try
+            {
+                var status = new MemoryStatusEx { dwLength = 64 };
+                if (!GlobalMemoryStatusEx(ref status)) return -1;
+                var total = (long)(status.ullTotalPhys >> 20);
+                return PretendRoomMB > 0 ? Math.Min(total, PretendRoomMB) : total;
             }
             catch (Exception e) when (e is EntryPointNotFoundException || e is DllNotFoundException) { return -1; }
         }

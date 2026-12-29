@@ -22,7 +22,7 @@ namespace LoadSpeed
     // The same is done with a building's unfinished model (construction stages and base), which a finished building never
     // shows: switch "LazyUnfinished". It is filled when the game is about to show it, when construction progress picks a
     // stage, when a doorstep is put into it, or once per template to measure how high its status icon must float.
-    // An unfinished model with moving parts (launch flag -loadSpeedMovingUnfinished) is copied by the game's own instantiator, which gives
+    // An unfinished model with moving parts (switch "MovingUnfinished") is copied by the game's own instantiator, which gives
     // each animator the services it needs before it wakes.
     // Its colliders are no obstacle: the game looks them up under the model each time it shows or hides it.
     internal static class SlimVariants
@@ -748,6 +748,33 @@ namespace LoadSpeed
         private static string BeaverPlace(Transform root) =>
             root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith("#Slot#", StringComparison.Ordinal))?.name;
 
+        private static readonly Dictionary<Type, bool> ReadsAnimators = new Dictionary<Type, bool>();
+
+        // True for a component that may keep the animators of the whole building from the moment it wakes: the game's two that
+        // collect all of them, and any from another mod whose DLL uses the game's animators. It would miss one made later.
+        internal static bool KeepsAnimators(Type type)
+        {
+            if (ReadsAnimators.TryGetValue(type, out var keeps)) return keeps;
+            var game = System.IO.Path.GetDirectoryName(animatorType.Assembly.Location); // a mod loaded from memory has an empty location
+            for (var t = type; t != null && t != typeof(object) && !keeps; t = t.BaseType)
+            {
+                keeps = t.FullName == "Timberborn.MechanicalSystemUI.MechanicalNodeAnimator" || t.FullName == "Timberborn.ModularShafts.ModularShaftAnimator"
+                    || !t.Assembly.Location.StartsWith(game, StringComparison.OrdinalIgnoreCase)
+                        && t.Assembly.GetReferencedAssemblies().Any(a => a.Name == animatorType.Assembly.GetName().Name);
+            }
+            return ReadsAnimators[type] = keeps;
+        }
+
+        // Why the moving parts below root cannot be made later in this building, or null.
+        private static string AnimatorProblem(GameObject entity, GameObject root)
+        {
+            foreach (var type in Components(entity).Cast<object>().Concat(entity.GetComponentsInChildren<MonoBehaviour>(true)).Where(c => c != null).Select(c => c.GetType()))
+                if (KeepsAnimators(type)) return "animators kept by " + type.Name;
+            // Most of the game's components take the first animator of the building. That must stay the one of the finished model.
+            var first = entity.GetComponentInChildren(animatorType, true);
+            return first != null && first.transform.IsChildOf(root.transform) ? "the building's first animator is in " + root.name : null;
+        }
+
         // The game's animator of a model and its moving nodes; a component of any other kind keeps the model stock.
         internal static bool CanMove(Type type) => type == animatorType || type == nodeUpdaterType;
 
@@ -761,7 +788,7 @@ namespace LoadSpeed
             var place = BeaverPlace(root.transform);
             if (place != null) return "places for beavers: " + place;
             var needsServices = false;
-            foreach (var part in root.GetComponentsInChildren<MonoBehaviour>(true))
+            foreach (var part in root.GetComponentsInChildren<MonoBehaviour>(true).Concat(source.GetComponentsInChildren<MonoBehaviour>(true))) // source is what gets copied
             {
                 if (part == null || !NeedsServices(part.GetType())) continue;
                 if (!moving || !CanMove(part.GetType())) return $"needs the game's services: {part.GetType().Name} on {part.name}";
@@ -769,6 +796,11 @@ namespace LoadSpeed
             }
             // An animator collects its moving parts once, when it wakes: one at or above the root would never see parts added later.
             if (needsServices && root.GetComponentInParent(animatorType, true) != null) return "an animator above the moving parts of " + root.name;
+            if (needsServices)
+            {
+                var problem = AnimatorProblem(entity, root);
+                if (problem != null) return problem;
+            }
             var signature = Signature(root.transform, true);
             string stock = Signature(source, false, pathHolder), awake = Signature(root.transform, false, pathHolder);
             if (stock != awake) return $"variant {root.name} changed while it awoke: {FirstDifference(stock, awake)}";

@@ -2,14 +2,12 @@ using Bindito.Core;
 using ModSettings.Core;
 using Timberborn.Modding;
 using Timberborn.SettingsSystem;
-using UnityEngine;
 
-namespace LoadSpeed
+namespace LoadSpeed.Settings
 {
     // One switch per fix in Mod Settings. The fixes are installed when the game starts, before any save loads, so a
-    // change applies from the next game start. StartMod reads the stored values straight from PlayerPrefs with the
-    // key Mod Settings uses ("ModSetting." + ModId + "." + owner type + "." + property); a -loadSpeedNo... launch
-    // flag still turns a fix off for one launch.
+    // change applies from the next game start. StartMod reads the stored values itself (Switches.cs), so this class must
+    // keep its name. It is shipped as LoadSpeed.ModSettings.bin and loaded only when Mod Settings is there (OptionalSettings.cs).
     public sealed class LoadSpeedSettings : ModSettingsOwner
     {
         public LoadSpeedSettings(ISettings settings, ModSettingsOwnerRegistry registry, ModRepository mods) : base(settings, registry, mods)
@@ -39,6 +37,7 @@ namespace LoadSpeed
             ModelTagStrip = Box(nameof(ModelTagStrip));
             MeshCopies = Box(nameof(MeshCopies));
             ModelFiles = Box(nameof(ModelFiles));
+            ReadAhead = Box(nameof(ReadAhead));
             PreviewMap = Box(nameof(PreviewMap));
             TrimMap = Box(nameof(TrimMap));
             TrackSigns = Box(nameof(TrackSigns));
@@ -46,6 +45,7 @@ namespace LoadSpeed
             ViewFill = Box(nameof(ViewFill));
             ShapeRoots = Box(nameof(ShapeRoots));
             LazyUnfinished = Box(nameof(LazyUnfinished));
+            MovingUnfinished = Box(nameof(MovingUnfinished));
             LazyStatusIcons = Box(nameof(LazyStatusIcons));
             NavMeshLists = Box(nameof(NavMeshLists));
             NavMeshPack = Box(nameof(NavMeshPack));
@@ -58,6 +58,8 @@ namespace LoadSpeed
             NaturalTemplate = Box(nameof(NaturalTemplate));
             HeapGiveBack = Box(nameof(HeapGiveBack));
             UnityGiveBack = Box(nameof(UnityGiveBack));
+            CleanBeforeShow = Box(nameof(CleanBeforeShow));
+            SpareMemory = Box(nameof(SpareMemory));
             TextureCopies = Box(nameof(TextureCopies));
             FinalMeshes = Box(nameof(FinalMeshes));
             EarlyMeshes = Box(nameof(EarlyMeshes));
@@ -117,12 +119,14 @@ namespace LoadSpeed
         public ModSetting<bool> ModelTagStrip { get; }
         public ModSetting<bool> MeshCopies { get; }
         public ModSetting<bool> ModelFiles { get; }
+        public ModSetting<bool> ReadAhead { get; }
         public ModSetting<bool> PreviewMap { get; }
         public ModSetting<bool> TrimMap { get; }
         public ModSetting<bool> TrackSigns { get; }
         public ModSetting<bool> ViewFill { get; }
         public ModSetting<bool> ShapeRoots { get; }
         public ModSetting<bool> LazyUnfinished { get; }
+        public ModSetting<bool> MovingUnfinished { get; }
         public ModSetting<bool> LazyStatusIcons { get; }
         public ModSetting<bool> NavMeshLists { get; }
         public ModSetting<bool> NavMeshPack { get; }
@@ -136,6 +140,8 @@ namespace LoadSpeed
         public ModSetting<bool> DecalEvent { get; }
         public ModSetting<bool> HeapGiveBack { get; }
         public ModSetting<bool> UnityGiveBack { get; }
+        public ModSetting<bool> CleanBeforeShow { get; }
+        public ModSetting<bool> SpareMemory { get; }
         public ModSetting<bool> LazyPathModels { get; }
         public ModSetting<bool> TextureCopies { get; }
         public ModSetting<bool> FinalMeshes { get; }
@@ -167,29 +173,11 @@ namespace LoadSpeed
 
         public override ModSettingsContext ChangeableOn => ModSettingsContext.All;
         protected override string ModId => "LocalAI.LoadSpeed";
-
-        // Stored value at game start; default on, like the switches.
-        internal static bool Stored(string property) =>
-            PlayerPrefs.GetInt("ModSetting.LocalAI.LoadSpeed." + nameof(LoadSpeedSettings) + "." + property, 1) == 1;
-
-        // Stored value for a switch that is off by default: false when nothing is saved.
-        internal static bool StoredOff(string property) =>
-            PlayerPrefs.GetInt("ModSetting.LocalAI.LoadSpeed." + nameof(LoadSpeedSettings) + "." + property, 0) == 1;
     }
 
-    [Context("MainMenu")]
-    public sealed class LoadSpeedMenuConfigurator : Configurator
+    // No [Context] here: LoadSpeed.dll installs it.
+    public sealed class SettingsConfigurator : Configurator
     {
         protected override void Configure() => Bind<LoadSpeedSettings>().AsSingleton();
-    }
-
-    [Context("Game")]
-    public sealed class LoadSpeedGameConfigurator : Configurator
-    {
-        protected override void Configure()
-        {
-            Bind<LoadSpeedSettings>().AsSingleton();
-            if (SelfCheck.On) Bind<SelfCheck>().AsSingleton();
-        }
     }
 }

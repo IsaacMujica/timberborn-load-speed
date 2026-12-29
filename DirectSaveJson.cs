@@ -13,7 +13,9 @@ namespace LoadSpeed
     // When the game saves, SerializedObjectReaderWriter.WriteJson(SerializedObject, Stream)
     // first copies the whole collected world into a second tree of JSON objects (JObject/JArray), then writes that tree.
     // Here the collected world is written straight to the same JSON writer, in the same order. Each plain value still goes
-    // through the game's own SerializaBasicType and JValue.WriteTo, so numbers and strings are written by the same code.
+    // to the call of the JSON writer that the game's own JValue.WriteTo makes for its type. 0.23.2: whole numbers, texts and
+    // yes/no go there directly. Before, each made a JSON object first, hundreds of MB per save in a large city (3.4 million
+    // values), so a save often had to wait for a collection. Decimal numbers and anything unknown still go the game's way.
     // With -loadSpeedVerify every save is also written the game's way to memory and the bytes are compared.
     // -loadSpeedSaveBench times the game's in-memory save benchmark with this fix off and on, once after a load.
     internal static class DirectSaveJson
@@ -21,6 +23,7 @@ namespace LoadSpeed
         internal static bool Enabled = true, Verify, Bench;
         internal static long Saves, Compared, Mismatches;
         private static Func<object, JToken> basicType;
+        internal static AccessTools.FieldRef<SerializedObject, Dictionary<string, object>> Properties;
         private static Func<SerializedObjectReaderWriter, SerializedObject, JObject> serializeObject;
 
         internal static void Install(Harmony harmony)
@@ -29,6 +32,7 @@ namespace LoadSpeed
             var t = typeof(SerializedObjectReaderWriter);
             basicType = AccessTools.MethodDelegate<Func<object, JToken>>(AccessTools.Method(t, "SerializaBasicType") ?? throw new MissingMethodException("SerializaBasicType"));
             serializeObject = AccessTools.MethodDelegate<Func<SerializedObjectReaderWriter, SerializedObject, JObject>>(AccessTools.Method(t, "SerializeObject") ?? throw new MissingMethodException("SerializeObject"));
+            Properties = AccessTools.FieldRefAccess<SerializedObject, Dictionary<string, object>>("_properties");
             var write = AccessTools.Method(t, "WriteJson", new[] { typeof(SerializedObject), typeof(Stream) }) ?? throw new MissingMethodException("WriteJson(SerializedObject, Stream)");
             harmony.Patch(write, prefix: new HarmonyMethod(typeof(DirectSaveJson), nameof(WritePrefix)));
             if (Bench)
@@ -87,8 +91,21 @@ namespace LoadSpeed
             {
                 case SerializedObject o:
                     w.WriteStartObject();
-                    foreach (var key in o.Properties()) { w.WritePropertyName(key); Write(o.GetSerialized(key), w); }
+                    foreach (var p in Properties(o)) { w.WritePropertyName(p.Key); Write(p.Value, w); }
                     w.WriteEndObject();
+                    break;
+                case string s: w.WriteValue(s); break;
+                case int i: w.WriteValue(i); break;
+                case bool b: w.WriteValue(b); break;
+                case object[] items:
+                    w.WriteStartArray();
+                    foreach (var item in items) Write(item, w);
+                    w.WriteEndArray();
+                    break;
+                case int[] numbers: // only from AsyncSave.SetArrayPrefix
+                    w.WriteStartArray();
+                    foreach (var n in numbers) w.WriteValue(n);
+                    w.WriteEndArray();
                     break;
                 case Array a:
                     w.WriteStartArray();

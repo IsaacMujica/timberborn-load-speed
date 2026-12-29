@@ -49,6 +49,8 @@ LoadSpeed.MeshCopies,Copias sobrantes de modelos retiradas,Mod Settings box
 LoadSpeed.MeshCopies.Tip,"Preparar el modelo de un edificio crea hasta tres copias de trabajo. Se retiran cuando el modelo está listo, en vez de quedarse en memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
 LoadSpeed.ModelFiles,Archivos de modelos leídos cuando hacen falta,Mod Settings box
 LoadSpeed.ModelFiles.Tip,"Los archivos de modelos de los mods se leen otra vez del disco al crear un modelo, en vez de quedarse en memoria toda la sesión. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
+LoadSpeed.ReadAhead,Archivos de mods abiertos por adelantado,Mod Settings box
+LoadSpeed.ReadAhead.Tip,"Los archivos de los mods se abren en segundo plano desde la pantalla de inicio, para que el análisis antivirus de Windows no retrase la primera carga. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos.",Tooltip of the box
 LoadSpeed.PreviewMap,Mapa de vista previa creado cuando hace falta,Mod Settings box
 LoadSpeed.PreviewMap.Tip,"La segunda copia del mapa que usan las vistas previas se crea la primera vez que vas a colocar un edificio, no durante la carga. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
 LoadSpeed.TrimMap,Mapa sin capas altas vacías,Mod Settings box
@@ -63,6 +65,8 @@ LoadSpeed.ShapeRoots,Sin soportes de formas ocultas,Mod Settings box
 LoadSpeed.ShapeRoots.Tip,"Los diques, muros y cubiertas unidos no guardan un objeto vacío por cada forma posible. Se crea cuando la forma hace falta. Menos memoria. Necesita ""Formas unidas creadas cuando hacen falta"". Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
 LoadSpeed.LazyUnfinished,Modelos de construcción creados cuando hacen falta,Mod Settings box
 LoadSpeed.LazyUnfinished.Tip,Un edificio terminado ya no lleva ocultas sus etapas de construcción; se crean si alguna vez las muestra. Menos memoria y carga más rápida. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.,Tooltip of the box
+LoadSpeed.MovingUnfinished,También los modelos de construcción con partes móviles,Mod Settings box
+LoadSpeed.MovingUnfinished.Tip,"También crea solo cuando hacen falta los modelos de construcción con partes móviles. Necesita la opción anterior. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
 LoadSpeed.LazyStatusIcons,Iconos de estado creados cuando hacen falta,Mod Settings box
 LoadSpeed.LazyStatusIcons.Tip,"El icono flotante de un edificio se crea la primera vez que tiene algo que mostrar, no para todos los edificios durante la carga. Menos memoria. Se aplica la próxima vez que inicies el juego. Los resultados son idénticos de ambas formas.",Tooltip of the box
 LoadSpeed.NavMeshLists,Listas de navegación más pequeñas,Mod Settings box

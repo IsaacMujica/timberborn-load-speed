@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using HarmonyLib;
 using Newtonsoft.Json;
@@ -41,10 +42,13 @@ namespace LoadSpeed
             internal Task<byte[]> Work;
             internal System.Diagnostics.Stopwatch Watch;
             internal long FreezeMs;
+            internal int Collections;
+            internal long UsedBefore;
             internal string Name;
         }
 
         private static Pending pending;
+        [ThreadStatic] private static bool collecting;
 
         internal static void Install(Harmony harmony)
         {
@@ -81,6 +85,7 @@ namespace LoadSpeed
             foreach (var m in new[] { "SaveInstantlySkippingNameValidation", "QueueSave", "QueueSaveSkippingNameValidation" })
                 harmony.Patch(Need(AccessTools.Method(saver, m), m), prefix: new HarmonyMethod(typeof(AsyncSave), nameof(FinishFirst)));
             harmony.Patch(saveToMemory, prefix: new HarmonyMethod(typeof(AsyncSave), nameof(FinishFirst)));
+            harmony.Patch(Need(AccessTools.Method(typeof(SerializedObject), "SetArray", new[] { typeof(string), typeof(Array) }), "SetArray"), prefix: new HarmonyMethod(typeof(AsyncSave), nameof(SetArrayPrefix)));
             var sceneLoader = Types.ByName("Timberborn.SceneLoading.SceneLoader");
             var loadInternal = sceneLoader == null ? null : AccessTools.Method(sceneLoader, "LoadSceneInternal");
             if (loadInternal != null) harmony.Patch(loadInternal, prefix: new HarmonyMethod(typeof(AsyncSave), nameof(FinishFirst)));
@@ -97,11 +102,24 @@ namespace LoadSpeed
 
         private static void FinishFirst() => Finish(true);
 
+        // The game makes two objects for every number in a list. In a large city the goods history alone holds 2 million
+        // numbers. A tree collected here is only read by DirectSaveJson.Write, so such a list stays a plain copy.
+        // Exact type: "is int[]" is also true for lists of enums, which the game saves by name.
+        private static bool SetArrayPrefix(SerializedObject __instance, string __0, Array __1)
+        {
+            if (!collecting || __1?.GetType() != typeof(int[])) return true;
+            DirectSaveJson.Properties(__instance)[__0] = __1.Clone();
+            return false;
+        }
+
         private static bool QueuedPrefix(object __instance)
         {
-            Finish(true);
             var queued = queuedField.GetValue(__instance); // a boxed Nullable<QueuedSave>: null when nothing is queued
-            if (!Enabled || queued == null) return true;
+            // The game calls this every frame. Waiting for the worker with nothing queued froze the frame after every save
+            // of a large city a second time (0.13.5 to 0.23.0); Pump stores that save once the worker is done.
+            if (queued == null) return true;
+            Finish(true);
+            if (!Enabled) return true;
             var t = Traverse.Create(queued);
             var p = new Pending
             {
@@ -110,6 +128,8 @@ namespace LoadSpeed
                 SkipNameValidation = t.Property("SkipNameValidation").GetValue<bool>(),
                 OnCompleted = t.Property("OnSaveCompleted").GetValue<Action>(),
                 Watch = System.Diagnostics.Stopwatch.StartNew(),
+                Collections = GC.CollectionCount(0),
+                UsedBefore = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(),
             };
             p.Name = p.SaveReference?.ToString();
             Debug.Log($"[LoadSpeed] saving {p.Name} in the background, collected at {DateTime.Now}");
@@ -119,6 +139,7 @@ namespace LoadSpeed
             // instead, so its error handling (GameSaverException, autosave cleanup) stays exactly the same.
             var time = DateTimeOffset.Now;
             var entries = new List<(string name, byte[] bytes, SerializedObject world, SerializedObjectReaderWriter rw)>();
+            collecting = true;
             try
             {
             foreach (var writer in (IEnumerable)entryWritersField.GetValue(writerField.GetValue(__instance)))
@@ -144,6 +165,7 @@ namespace LoadSpeed
                 Debug.LogWarning($"[LoadSpeed] background save of {p.Name} could not collect the world, using the game's own save: {(e as TargetInvocationException)?.InnerException ?? e}");
                 return true;
             }
+            finally { collecting = false; }
             byte[] stock = null, stockAgain = null;
             if (Verify)
             {
@@ -165,6 +187,10 @@ namespace LoadSpeed
             queuedField.SetValue(__instance, null);
             return false;
         }
+
+        // DateSalter draws these two numbers anew for every save, so two saves of the game in one frame differ in them too.
+        private static readonly Regex Salts = new Regex("(\"DateSaltService\":\\{\"DateSaltedId\":)-?\\d+(,\"TimeSaltedId\":)-?\\d+(?=\\})");
+        private static string WithoutSalts(byte[] world) => Salts.Replace(System.Text.Encoding.UTF8.GetString(world), "$1$2", 1);
 
         private static byte[] Zip(List<(string name, byte[] bytes, SerializedObject world, SerializedObjectReaderWriter rw)> entries, DateTimeOffset time)
         {
@@ -194,11 +220,12 @@ namespace LoadSpeed
             }
             var a = Read(stock); var c = Read(mine);
             if (count) ++Compared;
-            var same = a.Count == c.Count && a.Keys.SequenceEqual(c.Keys) && a.All(kv => kv.Value.SequenceEqual(c[kv.Key]));
+            bool Same(string k) => a[k].SequenceEqual(c[k]) || (k == "world.json" && WithoutSalts(a[k]) == WithoutSalts(c[k]));
+            var same = a.Count == c.Count && a.Keys.SequenceEqual(c.Keys) && a.Keys.All(Same);
             if (!same)
             {
                 if (count) ++Mismatches;
-                var keys = a.Keys.Union(c.Keys).Where(k => !a.ContainsKey(k) || !c.ContainsKey(k) || !a[k].SequenceEqual(c[k])).ToList();
+                var keys = a.Keys.Union(c.Keys).Where(k => !a.ContainsKey(k) || !c.ContainsKey(k) || !Same(k)).ToList();
                 // Both sides of each differing entry go to Documents\Timberborn\LoadProfiler\save-diff-*, for an offline diff.
                 var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Timberborn", "LoadProfiler", "save-diff-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + (count ? "-mine" : "-control"));
                 foreach (var k in keys)
@@ -218,6 +245,7 @@ namespace LoadSpeed
             if (p == null || (!wait && !p.Work.IsCompleted)) return;
             pending = null;
             byte[] bytes;
+            var before = p.Watch.ElapsedMilliseconds;
             try { bytes = p.Work.Result; }
             catch (Exception e)
             {
@@ -225,6 +253,7 @@ namespace LoadSpeed
                 Debug.LogError($"[LoadSpeed] background save of {p.Name} failed while writing it, nothing was stored: {e}");
                 throw new IOException("Background save failed: " + (e.InnerException ?? e).Message, e);
             }
+            var waited = p.Watch.ElapsedMilliseconds - before;
             try
             {
                 using (var file = (Stream)(p.SkipNameValidation ? createSaveSkipping : createSave).Invoke(p.Repository, new[] { p.SaveReference }))
@@ -237,7 +266,7 @@ namespace LoadSpeed
                 throw new IOException(e.InnerException.Message, e.InnerException);
             }
             p.OnCompleted?.Invoke();
-            Debug.Log($"[LoadSpeed] saved {p.Name}: game frozen {p.FreezeMs} ms, stored after {p.Watch.ElapsedMilliseconds} ms, {bytes.Length} bytes");
+            Debug.Log($"[LoadSpeed] saved {p.Name}: game frozen {p.FreezeMs} ms, stored after {p.Watch.ElapsedMilliseconds} ms, {bytes.Length} bytes, game waited {waited} ms for the worker, {GC.CollectionCount(0) - p.Collections} collections, heap use {(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() - p.UsedBefore) >> 20:+0;-0} MB");
         }
 
         internal static void ClearScene() { Saves = Compared = Mismatches = Failures = 0; settlements = null; }

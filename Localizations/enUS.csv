@@ -49,6 +49,8 @@ LoadSpeed.MeshCopies,Leftover model copies removed,Mod Settings box
 LoadSpeed.MeshCopies.Tip,Preparing a building's model makes up to three working copies of it. They are removed once the model is ready instead of staying in memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
 LoadSpeed.ModelFiles,Model files read when needed,Mod Settings box
 LoadSpeed.ModelFiles.Tip,Mods' model files are read again from disk when a model is made instead of staying in memory for the whole session. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
+LoadSpeed.ReadAhead,Mod files opened ahead of time,Mod Settings box
+LoadSpeed.ReadAhead.Tip,"Mods' files are opened in the background from the start screen on, so Windows' virus scan of each file doesn't hold up the first load. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
 LoadSpeed.PreviewMap,Placement preview map made when needed,Mod Settings box
 LoadSpeed.PreviewMap.Tip,"The second copy of the map that placement previews use is made when you first preview a building, not at load. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
 LoadSpeed.TrimMap,Map without empty upper layers,Mod Settings box
@@ -63,6 +65,8 @@ LoadSpeed.ShapeRoots,Hidden shape holders left out,Mod Settings box
 LoadSpeed.ShapeRoots.Tip,"Joined levees, walls and covers do not keep an empty object for each shape they could have. It is made when the shape is needed. Less memory. Needs ""Joined shapes made when needed"". Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
 LoadSpeed.LazyUnfinished,Construction models made when needed,Mod Settings box
 LoadSpeed.LazyUnfinished.Tip,"A finished building no longer carries its hidden construction stages; they are created if the building ever shows them. Less memory, faster loading. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.MovingUnfinished,Construction models with moving parts too,Mod Settings box
+LoadSpeed.MovingUnfinished.Tip,"Also makes construction models with moving parts only when needed. Needs the option above. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
 LoadSpeed.LazyStatusIcons,Status icons made when needed,Mod Settings box
 LoadSpeed.LazyStatusIcons.Tip,"A building's floating status icon is created the first time it has something to show, not for every building at load. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
 LoadSpeed.NavMeshLists,Smaller navigation lists,Mod Settings box
@@ -87,6 +91,10 @@ LoadSpeed.HeapGiveBack,Give empty memory back to Windows,Mod Settings box
 LoadSpeed.HeapGiveBack.Tip,"After loading, memory the game reserved but no longer uses is returned to Windows once. Loading may take a few seconds longer. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
 LoadSpeed.UnityGiveBack,Give Unity's empty memory back to Windows,Mod Settings box
 LoadSpeed.UnityGiveBack.Tip,"After loading, empty space in Unity's own memory is returned to Windows once, after the other background work of the load is done. Loading may take a few seconds longer. Less memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.CleanBeforeShow,Give memory back before the town appears,Mod Settings box
+LoadSpeed.CleanBeforeShow.Tip,"The two steps above run at the end of the loading screen instead of just after the town appears, so the game does not freeze for a moment right after a load. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.SpareMemory,Use spare memory for faster loading,Mod Settings box
+LoadSpeed.SpareMemory.Tip,"The game reads how much memory your PC has when it starts. With 48 GB or more, and at least 24 GB of it free for the game, loading uses more memory to be faster. On every other PC memory use stays low, so you don't have to change anything. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
 LoadSpeed.TextureCopies,Textures of mods kept once,Mod Settings box
 LoadSpeed.TextureCopies.Tip,Pictures from mod files are kept on the graphics card only. The copy in normal memory is read again from the file when something needs it. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
 LoadSpeed.FinalMeshes,Finished models kept once,Mod Settings box

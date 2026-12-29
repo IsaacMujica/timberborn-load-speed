@@ -2,16 +2,17 @@
 
 Speed Load (formerly Load Speed) is a Timberborn mod that makes big saves load faster. You get the same settlement as without it: the slow steps of the load are done in a faster way, and a few things, such as placement previews, are made when you first use them.
 
-[Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3859495381) · [All my Timberborn mods](https://github.com/IsaacMujica/timberborn-mods)
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3859495381) · [mod.io](https://mod.io/g/timberborn/m/load-speed) · [All my Timberborn mods](https://github.com/IsaacMujica/timberborn-mods)
 
-![Load time with and without Speed Load](screens/01-load-time.png)
+![One large city with and without Speed Load](screens/01-with-and-without.png)
 
 ## What it does for players
 
-- Big saves load much faster: a save with 1,557 beavers and bots went from about 175 s to 61 s. Small saves gain less.
-- Loading uses less memory on big saves: in our test with a very large city, the peak fell from about 23 GB with version 0.14.0 to about 17 GB with 0.17.8.
-- Saving pauses the game only briefly, because the file is written in the background.
-- The loading bar stays visible while you wait.
+- Big saves load much faster: a save with 1,557 beavers and bots went from about 3 minutes to about 1 minute 20 seconds. Small saves gain less.
+- Loading uses less memory on big saves: 12 GB at most instead of 26 GB in that same city.
+- Saving freezes the game for a shorter time: usually 1.6 s instead of 3.3 s in that city. About one save in three still takes 4 to 5 s, because the game cleans its memory at that moment.
+- The game doesn't freeze right after your town opens: the memory clean-up is done before you see it.
+- With T3MP installed, its loading bar stays visible while you wait.
 - With the X-Ray mod installed, the ground keeps its shadows after you leave X-Ray mode.
 - Many of the fixes work for every mod and every building, and several popular mods have fixes of their own.
 
@@ -19,13 +20,29 @@ Speed Load (formerly Load Speed) is a Timberborn mod that makes big saves load f
 
 - Timberborn 1.1.2.9 or newer
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=3284904751) 2.4.1 or newer
-- [Mod Settings](https://steamcommunity.com/sharedfiles/filedetails/?id=3283831040) 1.1.1 or newer
+- Optional: [Mod Settings](https://steamcommunity.com/sharedfiles/filedetails/?id=3283831040) 1.1.1 or newer, to turn single fixes off
 
 It is safe to add to or remove from an existing save, because it changes nothing that is saved.
 
 ## How it works
 
-This describes version 0.19.2. All measurements were taken on one PC (Ryzen 7 7800X3D, 64 GB of RAM, RTX 4070 Ti SUPER), with Timberborn 1.1.2.9. Time is the wall time of T3MP's LoadAll step on fresh game starts. Your gain depends on the save: mostly on how many paths, power buildings, construction sites and plants it has.
+This describes version 0.23.2. All measurements were taken on one PC (Ryzen 7 7800X3D, 64 GB of RAM, RTX 4070 Ti SUPER), with Timberborn 1.1.2.9. Time is the wall time of T3MP's LoadAll step on fresh game starts. Your gain depends on the save: mostly on how many paths, power buildings, construction sites and plants it has.
+
+### Newest measurements
+
+One large city, the first test save below, one fresh start per number. The PC has 64 GB, but except in the last row Speed Load was told to act as on a 32 GB PC. "Without" means that every fix was switched off.
+
+| | Without | With | Version |
+|---|---|---|---|
+| Load, clean-up included | 187.8 s | 77.3 s | 0.23.0 |
+| Load, clean-up included | 209.1 s | 82.8 s | 0.23.2 |
+| Highest memory during the load | 25.8 GB | 11.6 GB | 0.23.0 |
+| Freeze when saving, middle of 7 saves | 3.3 s | 1.6 s | 0.23.2 |
+| Load on a PC with 48 GB or more, clean-up included | - | 69.9 s, with 15.4 GB | 0.23.0 |
+
+In 3 of 9 saves with 0.23.2 the game cleaned its memory during the save, and the freeze was about 4 to 5 s. The game's own way had one such save in 7, which took 11.2 s. Memory is counted here in units of 1,000 MB.
+
+### Older measurements, fix by fix
 
 The first test save is a Folktails settlement with 1,557 beavers and bots, 73 power networks and 82,347 objects, running T3MP and about 20 other mods. Each row below is its own pair of fresh starts, without and with that fix, so the rows don't chain exactly.
 
@@ -87,7 +104,7 @@ Farms and gatherers only hear about new objects inside their range. All beavers 
 Buildings pick their final model once after the load, instead of again for every neighbour. Placement and planting previews are made when you first use them.
 
 ### Construction models that need the game's own copy
-Some construction models have moving parts, services from the game, or places where beavers stand. Since 0.19.2 these always keep the game's own way, also in buildings from other mods. Other finished buildings get their construction model only when it is shown.
+Some construction models have moving parts, services from the game, or places where beavers stand. Since 0.20.0 models with moving parts are made when needed too. The game's own way stays when another mod may look for those parts as soon as the building is placed, when the model uses services from the game, or when it marks where beavers stand. This also counts for buildings from other mods.
 
 ### X-Ray mod
 Turning X-Ray mode on makes that mod save the ground's shadow settings twice, the second time as "off", so the ground casts no shadow afterwards. Speed Load keeps the settings from the first time. This has its own switch and works without a restart.
@@ -113,16 +130,22 @@ The game stops for seconds each time it cleans up memory, and on a big save this
 - **Kept smaller:** blueprint text is compressed, path links are packed, and the block map leaves out the empty layers above your highest building.
 - **Read back when something asks for it:** model files and pictures from mods are read again from disk, and finished models from the graphics card. Compressed pictures and models from asset bundles are kept in a temporary file, which is deleted when the game closes.
 - **Freed during the load:** the spare copies of finished building models and mod pictures are freed, and their memory is given back to Windows, while the load still runs. In our test the load ended about 1 GB lower, and the peak stayed about the same.
-- **Given back to Windows:** after the load, memory that the game reserved but no longer uses is returned once. This may take a few seconds.
+- **Given back to Windows:** memory that the game reserved but no longer uses is returned once, at the end of the loading screen. This may take a few seconds.
 - Placed objects drop a model-name tag that only the game's model optimizer reads.
 
 If a self-check of a picture or model fails, that fix stops for the session and the original stays in memory.
+
+### PCs with much memory
+The game reads once, when it starts, how much memory the PC has. With about 48 GB or more, and at least 24 GB of it free for the game, a load may use up to 6 GB of new memory before a clean-up, and nothing is given back to Windows. At least 12 GB always stays free. Every other PC keeps the way that needs little memory.
+
+### Files of your mods
+The first time the game opens a mod's file after a while, Windows can take a few milliseconds for each. Speed Load opens these files in the background from the start screen on. It is meant for the first load after you start your PC. The gain was not measured.
 
 ### Loading a save again without closing the game
 The game and other mods can keep parts of the previous city in memory. Speed Load releases the previous city's interface and removes its objects from other mods' lists, objects and links. It also cuts the links between the old city's own parts, and cleans up its memory before the new city loads, so the new city can reuse it. This clean-up can take a few seconds. Part of the previous city can still stay until you close the game, so close the game first if memory is short.
 
 ### Saving
-Saves from the save box and queued autosaves are written in the background, so the game pauses only while it collects the world. The save contents are the same.
+Saves from the save box and queued autosaves are written in the background, so the game pauses only while it collects the world. Since 0.23.2 this makes far less throwaway data, so a memory clean-up falls into a save less often. The save contents are the same as the game's own.
 
 ### Loading bar
 With T3MP installed, Speed Load replaces T3MP's loading bar with one that stays visible when the game window is not focused, and sits under the Loading text instead of covering the tip.
@@ -132,7 +155,7 @@ After each load, Speed Load writes one power-network summary line to Player.log,
 
 ## Settings and launch options
 
-In the main menu, open **Mods** and click the gear next to Speed Load. Each fix has its own switch, with its text in English and Spanish. All of them are on by default except **Working set trimmed once after load** and **Previous world emptied on reload**, which are experiments. A change applies from the next game start, and the loaded settlement is the same either way. The fixes for other mods have their own switches too.
+Without Mod Settings, every fix runs at its default. With it: in the main menu, open **Mods** and click the gear next to Speed Load. Each fix has its own switch, with its text in English and Spanish. All of them are on by default except **Working set trimmed once after load** and **Previous world emptied on reload**, which are experiments. A change applies from the next game start, and the loaded settlement is the same either way. The fixes for other mods have their own switches too.
 
 If something looks wrong, first turn off the switch that matches it: **Joined shapes made when needed** for levees and walls, **Saves written in the background** for saving, or **Any building: hidden parts made when shown** for a missing part of a building.
 
@@ -148,13 +171,14 @@ The launch option `-loadSpeedVerify` (Steam: Properties > Launch options) checks
 
 ## Build it yourself
 
-You need the .NET SDK, your own copy of Timberborn, and Harmony and Mod Settings from the Workshop. The project targets .NET Standard 2.1 and uses the game's own assemblies, which are not included here. Point it at the Steam library that holds the game:
+You need the .NET SDK, your own copy of Timberborn, and Harmony from the Workshop. The settings page is a second, small project that also needs Mod Settings. The project targets .NET Standard 2.1 and uses the game's own assemblies, which are not included here. Point it at the Steam library that holds the game:
 
 ```
-dotnet build -c Release -p:SteamLibrary="C:/Program Files (x86)/Steam"
+dotnet build LoadSpeed.csproj -c Release -p:SteamLibrary="C:/Program Files (x86)/Steam"
+dotnet build settings/LoadSpeed.ModSettings.csproj -c Release -p:SteamLibrary="C:/Program Files (x86)/Steam"
 ```
 
-Copy `LoadSpeed.dll` from `bin/Release/netstandard2.1`, `manifest.json` and the `Localizations` folder into a `LoadSpeed` folder under `Documents/Timberborn/Mods`.
+Copy `LoadSpeed.dll` from `bin/Release/netstandard2.1`, `manifest.json` and the `Localizations` folder into a `LoadSpeed` folder under `Documents/Timberborn/Mods`. For the settings page, also copy `LoadSpeed.ModSettings.dll` from `settings/bin/Release/netstandard2.1` there, and rename it to `LoadSpeed.ModSettings.bin`.
 
 ## Report a problem
 
@@ -168,7 +192,7 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 
 ## About
 
-- Version described: 0.19.2. The visible name changed from Load Speed to Speed Load; the mod id, the DLL and the folder kept their names. The version history is in the Workshop page's Change Notes.
+- Version described: 0.23.2. The visible name changed from Load Speed to Speed Load; the mod id, the DLL and the folder kept their names. The version history is in the Workshop page's Change Notes.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
 - Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.

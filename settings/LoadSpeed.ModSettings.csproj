@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Ship the output as LoadSpeed.ModSettings.bin next to LoadSpeed.dll. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Version>0.23.2</Version>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DebugType>none</DebugType>
+    <!-- The Steam library that holds Timberborn: dotnet build settings -c Release -p:SteamLibrary=D:/SteamLibrary -->
+    <SteamLibrary Condition="'$(SteamLibrary)' == ''">C:/Program Files (x86)/Steam</SteamLibrary>
+    <TimberbornManagedDirectory Condition="'$(TimberbornManagedDirectory)' == ''">$(SteamLibrary)/steamapps/common/Timberborn/Timberborn_Data/Managed</TimberbornManagedDirectory>
+    <TimberbornModSettingsDirectory Condition="'$(TimberbornModSettingsDirectory)' == ''">$(SteamLibrary)/steamapps/workshop/content/1062090/3283831040/version-1.1/Scripts</TimberbornModSettingsDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Bindito.Core" HintPath="$(TimberbornManagedDirectory)/Bindito.Core.dll" Private="false" />
+    <Reference Include="Timberborn.Modding" HintPath="$(TimberbornManagedDirectory)/Timberborn.Modding.dll" Private="false" />
+    <Reference Include="Timberborn.SettingsSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.SettingsSystem.dll" Private="false" />
+    <Reference Include="ModSettings.Core" HintPath="$(TimberbornModSettingsDirectory)/ModSettings.Core.dll" Private="false" />
+  </ItemGroup>
+</Project>

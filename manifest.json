@@ -1,9 +1,9 @@
 {
   "Name": "Speed Load",
-  "Version": "0.19.2",
+  "Version": "0.23.2",
   "Id": "LocalAI.LoadSpeed",
   "MinimumGameVersion": "1.1.2.9",
-  "Description": "Saved cities load faster and the game needs less memory, with the same results. Also gives a loading bar that stays visible when the game is in the background. Every fix has its own box in Mod Settings, in English and Spanish.",
-  "RequiredMods": [ { "Id": "Harmony", "MinimumVersion": "2.4.1" }, { "Id": "eMka.ModSettings", "MinimumVersion": "1.1.1.0" } ],
-  "OptionalMods": []
+  "Description": "Saved cities load faster and the game needs less memory, with the same results. Also gives a loading bar that stays visible when the game is in the background. With the Mod Settings mod, which is optional, every fix has its own box.",
+  "RequiredMods": [ { "Id": "Harmony", "MinimumVersion": "2.4.1" } ],
+  "OptionalMods": [ { "Id": "eMka.ModSettings", "MinimumVersion": "1.1.1.0" } ]
 }
