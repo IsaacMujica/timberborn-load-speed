@@ -36,6 +36,7 @@ namespace LoadSpeed
 
         private const string HueTurn = "HueAndTurnX.Components.HueTurnComponent";
         private const string EntityMaterials = "Timberborn.Rendering.EntityMaterials";
+        private const string BuildingModelName = "Timberborn.Buildings.BuildingModel", SiteMode = "Timberborn.ConstructionMode.ConstructionModeModel";
         private const string Highlightable = "Timberborn.SelectionSystem.HighlightableObject";
         private const string DynamicModel = "Bobingabout.DynamicModel.BobingaboutDynamicModel";
         private const int VerifyEntities = 300, VerifyPaint = 5000;
@@ -100,6 +101,8 @@ namespace LoadSpeed
         private static PropertyInfo offsetterBlock;
         private static MethodInfo unfinishedTop, canSpawnDoorstep;
         private static bool measuring;
+        private static PropertyInfo[] paintModels; // BuildingModel: UnfinishedModel, FinishedModel, FinishedUncoveredModel
+        private static PropertyInfo componentEnabled;
         private static bool sharedReady; // FindShared finished: the paint and hue helpers can be used
 
         internal static void Install(Harmony harmony)
@@ -174,6 +177,9 @@ namespace LoadSpeed
             cacheComponents = Need(AccessTools.Field(cacheType, "_components"), "_components");
             baseComponent = Need(Types.ByName("Timberborn.BaseComponentSystem.BaseComponent"), "BaseComponent");
             gameObjectProp = Need(AccessTools.Property(baseComponent, "GameObject"), "GameObject");
+            componentEnabled = Need(AccessTools.Property(baseComponent, "Enabled"), "Enabled");
+            var building = Need(Types.ByName(BuildingModelName), "BuildingModel");
+            paintModels = new[] { "UnfinishedModel", "FinishedModel", "FinishedUncoveredModel" }.Select(n => Need(AccessTools.Property(building, n), n)).ToArray();
             var materials = Need(Types.ByName(EntityMaterials), "EntityMaterials");
             addMaterials = Need(AccessTools.Method(materials, "AddMaterials"), "AddMaterials");
             childMaterials = Need(AccessTools.Field(materials, "_childMaterials"), "_childMaterials");
@@ -1200,27 +1206,37 @@ namespace LoadSpeed
         }
 
         // The game writes highlight colours, grayscale and light colour into an entity's renderers once, when they change
-        // (HueAndTurnX colours are a highlight). New parts get what the entity's other parts already have.
+        // (HueAndTurnX colours are a highlight). New parts get what the entity's other parts already have. Grayscale is the
+        // exception: the game makes only the finished models of a building site grey, never the unfinished one.
         private static void Paint(IList components, GameObject entity, GameObject root)
         {
             var highlight = Get(components, Highlightable);
             if (highlight == null) return;
             entity.GetComponentsInChildren(true, Renderers);
-            float? gray = null;
+            var building = Get(components, BuildingModelName);
+            var inUnfinished = InModel(building, 0, root.transform);
+            // ConstructionModeModel is enabled exactly while the building is a site.
+            var greySite = (InModel(building, 1, root.transform) || InModel(building, 2, root.transform))
+                && Get(components, SiteMode) is object mode && (bool)componentEnabled.GetValue(mode);
+            float? gray = greySite ? 1f : (float?)null;
             Color? light = null;
             foreach (var r in Renderers)
             {
                 var m = r.sharedMaterial;
                 if (m == null || r.transform.IsChildOf(root.transform)) continue;
-                if (gray == null && m.HasProperty(grayscale)) gray = m.GetFloat(grayscale);
+                if (gray == null && !inUnfinished && m.HasProperty(grayscale) && !InModel(building, 0, r.transform)) gray = m.GetFloat(grayscale);
                 if (light == null && m.HasProperty(lighting)) light = m.GetColor(lighting);
-                if (gray != null && light != null) break;
+                if ((gray != null || inUnfinished) && light != null) break;
             }
             Renderers.Clear();
             if ((gray ?? 0f) != 0f || (light ?? Color.white) != Color.white)
                 setProperties.Invoke(highlightColorer.GetValue(highlight), new object[] { root, null, gray, light });
             if ((bool)highlighted.GetValue(highlight)) updateHighlight.Invoke(highlight, null);
         }
+
+        // Whether a part belongs to this one of paintModels.
+        private static bool InModel(object building, int model, Transform part) =>
+            building != null && paintModels[model].GetValue(building) is GameObject root && root != null && part.IsChildOf(root.transform);
 
         // Once after the load: a piece whose chosen shape is still empty would be invisible. None is expected, because the
         // game picks a shape for every placed piece; any found is made here and counted.
@@ -1258,14 +1274,16 @@ namespace LoadSpeed
             return count;
         }
 
-        // Verify only, after the load: every part of a filled entity must have the same colour, grayscale and light.
+        // Verify only, after the load: every part of a filled entity must have the same colour and light, and the same
+        // grayscale as the rest of its model (finished or not).
         private static bool CheckPaint()
         {
             PaintMismatches = 0;
             foreach (var entity in Painted)
             {
                 if (entity == null) continue;
-                var seen = new Dictionary<int, Color>();
+                var building = Get(Components(entity), BuildingModelName);
+                var seen = new Dictionary<(int, bool), Color>();
                 var bad = "";
                 foreach (var r in entity.GetComponentsInChildren<MeshRenderer>(true))
                     foreach (var m in r.sharedMaterials)
@@ -1275,7 +1293,8 @@ namespace LoadSpeed
                         {
                             if (!m.HasProperty(id)) continue;
                             var value = id == grayscale ? new Color(m.GetFloat(id), 0, 0) : m.GetColor(id);
-                            if (!seen.TryGetValue(id, out var first)) seen[id] = value;
+                            var key = (id, id == grayscale && InModel(building, 0, r.transform));
+                            if (!seen.TryGetValue(key, out var first)) seen[key] = value;
                             else if (first != value) bad = r.name + " " + first + " and " + value;
                         }
                     }

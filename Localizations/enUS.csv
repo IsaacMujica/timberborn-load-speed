@@ -79,6 +79,8 @@ LoadSpeed.BlueprintText,Blueprint text kept compressed,Mod Settings box
 LoadSpeed.BlueprintText.Tip,The text of all building and item definitions is kept compressed after loading and unpacked when something asks for it. Less memory. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
 LoadSpeed.AsyncSave,Saves written in the background,Mod Settings box
 LoadSpeed.AsyncSave.Tip,"Saving from the save box or a queued autosave only pauses the game to collect the world; writing, compressing and storing the file happen in the background. Same save contents. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.LeanSave,Saving makes less throwaway data,Mod Settings box
+LoadSpeed.LeanSave.Tip,"While the game collects a big town for a save, it makes much throwaway data, and sometimes it has to clean it up at once, which makes the freeze longer. This leaves out a part of that data. It needs the box above. Same save contents. Takes effect the next time the game starts.",Tooltip of the box
 LoadSpeed.MoreModLogsClock,More Mod Logs: cheap clock,Mod Settings box
 LoadSpeed.MoreModLogsClock.Tip,More Mod Logs times calls with a clock that skips the time-zone lookup; the logged times are the same. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
 LoadSpeed.XRayShadows,X-Ray mod: the ground keeps its shadows,Mod Settings box
@@ -125,6 +127,8 @@ LoadSpeed.OldCityStatics,Previous city released from other mods' direct links,Mo
 LoadSpeed.OldCityStatics.Tip,Any mod: clears the links other mods keep to parts of the previous city on a reload. Needs the option above. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
 LoadSpeed.LoadCollections,Fewer memory clean-ups while loading,Mod Settings box
 LoadSpeed.LoadCollections.Tip,"Memory clean-ups stop the whole game for seconds each time. While a save loads they run only after 1 GB of new memory, or sooner when the PC is low on memory. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
+LoadSpeed.CollectionsToTheEnd,No extra memory clean-up at the end of a load,Mod Settings box
+LoadSpeed.CollectionsToTheEnd.Tip,"In some big loads the game cleaned up its memory twice at the end, a few seconds each time. The first one now waits for the second. It needs the box above. Takes effect the next time the game starts. Results are identical either way.",Tooltip of the box
 LoadSpeed.StrictCollections,No hidden memory clean-ups while loading,Mod Settings box
 LoadSpeed.StrictCollections.Tip,The game starts some memory clean-ups even when they are paused. This holds those back too while a save loads. Needs the box above. Takes effect the next time the game starts. Results are identical either way.,Tooltip of the box
 LoadSpeed.ReloadCollect,Previous city's memory reused on reload,Mod Settings box

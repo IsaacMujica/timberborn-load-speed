@@ -18,6 +18,8 @@ namespace LoadSpeed
         private static bool armed;
         private const double MaxWaitMs = 3000;
 
+        internal static bool Waiting => armed && HeapGiveBack.Pending;
+
         internal static void Install(Harmony harmony)
         {
             if (!Enabled) return;
@@ -37,7 +39,7 @@ namespace LoadSpeed
         {
             if (!armed) return;
             armed = false;
-            if (!HeapGiveBack.Pending && !UnityGiveBack.Pending) return;
+            if (!HeapGiveBack.Pending && !UnityGiveBack.Pending) { LoadCollections.Release("other"); return; }
             var start = System.Diagnostics.Stopwatch.GetTimestamp();
             double cleanMs = 0;
             var stopped = "";
@@ -46,7 +48,7 @@ namespace LoadSpeed
                 while (HeapGiveBack.Pending || UnityGiveBack.Pending)
                 {
                     // A collection does nothing while another mod keeps collections off, and the landscape may need a later frame.
-                    if (GarbageCollector.GCMode != GarbageCollector.Mode.Enabled) { stopped = "collections off"; break; }
+                    if (!LoadCollections.Held && GarbageCollector.GCMode != GarbageCollector.Mode.Enabled) { stopped = "collections off"; break; }
                     if (OutlandLists.Busy) { stopped = "landscape"; break; }
                     if (HeapGiveBack.InSlices) { stopped = "slices"; break; }
                     if (Spent(start) - cleanMs > MaxWaitMs) { stopped = "other work"; break; }
@@ -63,6 +65,7 @@ namespace LoadSpeed
                 stopped = "error";
                 Debug.LogError("[LoadSpeed] clean-up before the town is shown stopped, the rest runs after it: " + e);
             }
+            LoadCollections.Release("other"); // stopped before the collection
             Debug.Log($"[LoadSpeed] clean-up before the town is shown: finished={stopped == ""} stoppedBy={(stopped == "" ? "-" : stopped)} reload={OldCityLists.Recorded} cleanMs={F(cleanMs)} otherMs={F(Spent(start) - cleanMs)} frame={Time.frameCount}");
         }
 

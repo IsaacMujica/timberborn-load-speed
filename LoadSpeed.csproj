@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.23.2</Version>
+    <Version>0.24.2</Version>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap> <!-- keeps the local folder and Windows user name out of the DLL -->
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -21,6 +21,9 @@
     <Reference Include="Timberborn.TerrainSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.TerrainSystem.dll" Private="false" />
     <Reference Include="Timberborn.Localization" HintPath="$(TimberbornManagedDirectory)/Timberborn.Localization.dll" Private="false" />
     <Reference Include="Newtonsoft.Json" HintPath="$(TimberbornManagedDirectory)/Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="Timberborn.Persistence" HintPath="$(TimberbornManagedDirectory)/Timberborn.Persistence.dll" Private="false" />
+    <Reference Include="Timberborn.WorldSerialization" HintPath="$(TimberbornManagedDirectory)/Timberborn.WorldSerialization.dll" Private="false" />
+    <Reference Include="Timberborn.Versioning" HintPath="$(TimberbornManagedDirectory)/Timberborn.Versioning.dll" Private="false" />
     <Reference Include="Timberborn.SerializationSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.SerializationSystem.dll" Private="false" />
     <Reference Include="Timberborn.GameSaveRuntimeSystem" HintPath="$(TimberbornManagedDirectory)/Timberborn.GameSaveRuntimeSystem.dll" Private="false" />
     <Reference Include="Timberborn.Coordinates" HintPath="$(TimberbornManagedDirectory)/Timberborn.Coordinates.dll" Private="false" />

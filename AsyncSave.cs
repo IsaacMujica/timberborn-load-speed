@@ -30,7 +30,7 @@ namespace LoadSpeed
         internal static bool Enabled = true, Verify;
         internal static long Saves, Compared, Mismatches, Failures;
         private static FieldInfo queuedField;
-        private static FieldInfo tickerField, writerField, repositoryField, stopwatchField, entryWritersField, factoryField, worldSerializerField, readerWriterField;
+        private static FieldInfo tickerField, writerField, repositoryField, stopwatchField, entryWritersField, factoryField, worldSerializerField;
         private static MethodInfo finishTick, entryName, writeEntry, shouldWrite, createWorld, serializeSave, createSave, createSaveSkipping, saveToMemory;
         private static Type worldEntryWriterType, optionalType;
 
@@ -43,8 +43,9 @@ namespace LoadSpeed
             internal System.Diagnostics.Stopwatch Watch;
             internal long FreezeMs;
             internal int Collections;
-            internal long UsedBefore;
+            internal long UsedBefore, UsedTick, UsedCollected;
             internal string Name;
+            internal bool Lean;
         }
 
         private static Pending pending;
@@ -70,11 +71,11 @@ namespace LoadSpeed
             worldSerializerField = Need(AccessTools.Field(worldEntryWriterType, "_worldSerializer"), "_worldSerializer");
             createWorld = Need(AccessTools.Method(factoryField.FieldType, "Create", Type.EmptyTypes), "SerializedWorldFactory.Create");
             serializeSave = Need(AccessTools.Method(worldSerializerField.FieldType, "SerializeSave"), "SerializeSave");
-            readerWriterField = Need(AccessTools.Field(worldSerializerField.FieldType, "_serializedObjectReaderWriter"), "_serializedObjectReaderWriter");
             var saveReference = Types.ByName("Timberborn.GameSaveRepositorySystem.SaveReference") ?? throw new MissingMemberException("SaveReference");
             createSave = Need(AccessTools.Method(repositoryField.FieldType, "CreateSave", new[] { saveReference }), "CreateSave");
             createSaveSkipping = Need(AccessTools.Method(repositoryField.FieldType, "CreateSaveSkippingNameValidation", new[] { saveReference }), "CreateSaveSkippingNameValidation");
             saveToMemory = Need(AccessTools.Method(saver, "SaveWithoutFinishingTick", new[] { typeof(Stream) }), "SaveWithoutFinishingTick");
+            LeanSave.SerializeSave = serializeSave;
             if (!DirectSaveJson.Ready) throw new InvalidOperationException("needs the direct save JSON writer");
 
             // Only SaveQueued is patched: GameSaver.Save has an exception filter that Harmony cannot rebuild on this Mono
@@ -103,12 +104,15 @@ namespace LoadSpeed
         private static void FinishFirst() => Finish(true);
 
         // The game makes two objects for every number in a list. In a large city the goods history alone holds 2 million
-        // numbers. A tree collected here is only read by DirectSaveJson.Write, so such a list stays a plain copy.
+        // numbers. The list keeps the game's own type, because other mods read the collected world during the save.
         // Exact type: "is int[]" is also true for lists of enums, which the game saves by name.
         private static bool SetArrayPrefix(SerializedObject __instance, string __0, Array __1)
         {
             if (!collecting || __1?.GetType() != typeof(int[])) return true;
-            DirectSaveJson.Properties(__instance)[__0] = __1.Clone();
+            var numbers = (int[])__1;
+            var items = new object[numbers.Length];
+            for (var i = 0; i < items.Length; ++i) items[i] = DirectSaveJson.Box(numbers[i]);
+            DirectSaveJson.Properties(__instance)[__0] = items;
             return false;
         }
 
@@ -134,11 +138,12 @@ namespace LoadSpeed
             p.Name = p.SaveReference?.ToString();
             Debug.Log($"[LoadSpeed] saving {p.Name} in the background, collected at {DateTime.Now}");
             finishTick.Invoke(tickerField.GetValue(__instance), null);
+            p.UsedTick = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();
 
             // Collect every entry in the game's order, on the main thread. If that fails, the game's own save runs
             // instead, so its error handling (GameSaverException, autosave cleanup) stays exactly the same.
             var time = DateTimeOffset.Now;
-            var entries = new List<(string name, byte[] bytes, SerializedObject world, SerializedObjectReaderWriter rw)>();
+            var entries = new List<(string name, byte[] bytes, object world)>();
             collecting = true;
             try
             {
@@ -149,14 +154,16 @@ namespace LoadSpeed
                 if (worldEntryWriterType.IsInstanceOfType(writer))
                 {
                     var serializer = worldSerializerField.GetValue(writer);
-                    var world = createWorld.Invoke(factoryField.GetValue(writer), null);
-                    entries.Add((name, null, (SerializedObject)serializeSave.Invoke(serializer, new[] { world }), (SerializedObjectReaderWriter)readerWriterField.GetValue(serializer)));
+                    p.Lean = LeanSave.On;
+                    entries.Add((name, null, p.Lean
+                        ? LeanSave.Collect(() => createWorld.Invoke(factoryField.GetValue(writer), null))
+                        : serializeSave.Invoke(serializer, new[] { createWorld.Invoke(factoryField.GetValue(writer), null) })));
                 }
                 else
                 {
                     var ms = new MemoryStream();
                     writeEntry.Invoke(writer, new object[] { ms });
-                    entries.Add((name, ms.ToArray(), null, null));
+                    entries.Add((name, ms.ToArray(), null));
                 }
             }
             }
@@ -166,6 +173,7 @@ namespace LoadSpeed
                 return true;
             }
             finally { collecting = false; }
+            p.UsedCollected = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();
             byte[] stock = null, stockAgain = null;
             if (Verify)
             {
@@ -192,7 +200,7 @@ namespace LoadSpeed
         private static readonly Regex Salts = new Regex("(\"DateSaltService\":\\{\"DateSaltedId\":)-?\\d+(,\"TimeSaltedId\":)-?\\d+(?=\\})");
         private static string WithoutSalts(byte[] world) => Salts.Replace(System.Text.Encoding.UTF8.GetString(world), "$1$2", 1);
 
-        private static byte[] Zip(List<(string name, byte[] bytes, SerializedObject world, SerializedObjectReaderWriter rw)> entries, DateTimeOffset time)
+        private static byte[] Zip(List<(string name, byte[] bytes, object world)> entries, DateTimeOffset time)
         {
             var output = new MemoryStream();
             using (var zip = new ZipArchive(output, ZipArchiveMode.Create, true))
@@ -266,7 +274,7 @@ namespace LoadSpeed
                 throw new IOException(e.InnerException.Message, e.InnerException);
             }
             p.OnCompleted?.Invoke();
-            Debug.Log($"[LoadSpeed] saved {p.Name}: game frozen {p.FreezeMs} ms, stored after {p.Watch.ElapsedMilliseconds} ms, {bytes.Length} bytes, game waited {waited} ms for the worker, {GC.CollectionCount(0) - p.Collections} collections, heap use {(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() - p.UsedBefore) >> 20:+0;-0} MB");
+            Debug.Log($"[LoadSpeed] saved {p.Name}: game frozen {p.FreezeMs} ms, stored after {p.Watch.ElapsedMilliseconds} ms, {bytes.Length} bytes, game waited {waited} ms for the worker, {GC.CollectionCount(0) - p.Collections} collections, heap use {(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong() - p.UsedBefore) >> 20:+0;-0} MB (tick {(p.UsedTick - p.UsedBefore) >> 20:+0;-0}, collecting {(p.UsedCollected - p.UsedTick) >> 20:+0;-0}) lean={p.Lean}");
         }
 
         internal static void ClearScene() { Saves = Compared = Mismatches = Failures = 0; settlements = null; }

@@ -2,7 +2,7 @@
   <!-- Ship the output as LoadSpeed.ModSettings.bin next to LoadSpeed.dll. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.23.2</Version>
+    <Version>0.24.2</Version>
     <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <DebugType>none</DebugType>

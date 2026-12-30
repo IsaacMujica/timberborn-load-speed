@@ -52,6 +52,7 @@ namespace LoadSpeed.Settings
             NavShare = Box(nameof(NavShare));
             BlueprintText = Box(nameof(BlueprintText));
             AsyncSave = Box(nameof(AsyncSave));
+            LeanSave = Box(nameof(LeanSave));
             MoreModLogsClock = Box(nameof(MoreModLogsClock));
             XRayShadows = Box(nameof(XRayShadows));
             T3mpWrapperCache = Box(nameof(T3mpWrapperCache));
@@ -76,6 +77,7 @@ namespace LoadSpeed.Settings
             OldCityDeep = Box(nameof(OldCityDeep));
             OldCityStatics = Box(nameof(OldCityStatics));
             LoadCollections = Box(nameof(LoadCollections));
+            CollectionsToTheEnd = Box(nameof(CollectionsToTheEnd));
             StrictCollections = Box(nameof(StrictCollections));
             ReloadCollect = Box(nameof(ReloadCollect));
             OldCityLinks = Box(nameof(OldCityLinks));
@@ -116,6 +118,7 @@ namespace LoadSpeed.Settings
         public ModSetting<bool> LazyPlantingPreviews { get; }
         public ModSetting<bool> DirectSaveJson { get; }
         public ModSetting<bool> AsyncSave { get; }
+        public ModSetting<bool> LeanSave { get; }
         public ModSetting<bool> ModelTagStrip { get; }
         public ModSetting<bool> MeshCopies { get; }
         public ModSetting<bool> ModelFiles { get; }
@@ -158,6 +161,7 @@ namespace LoadSpeed.Settings
         public ModSetting<bool> OldCityDeep { get; }
         public ModSetting<bool> OldCityStatics { get; }
         public ModSetting<bool> LoadCollections { get; }
+        public ModSetting<bool> CollectionsToTheEnd { get; }
         public ModSetting<bool> StrictCollections { get; }
         public ModSetting<bool> ReloadCollect { get; }
         public ModSetting<bool> OldCityLinks { get; }

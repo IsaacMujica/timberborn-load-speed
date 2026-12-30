@@ -47,6 +47,7 @@ namespace LoadSpeed
             DirectSaveJson.Verify = args.Contains("-loadSpeedVerify");
             DirectSaveJson.Bench = args.Contains("-loadSpeedSaveBench");
             AsyncSave.Enabled = Switches.Stored("AsyncSave") && !args.Contains("-loadSpeedNoAsyncSave");
+            LeanSave.Enabled = Switches.Stored("LeanSave") && !args.Contains("-loadSpeedNoLeanSave");
             AsyncSave.Verify = args.Contains("-loadSpeedVerify") || args.Contains("-loadSpeedSaveBench");
             MoreModLogsClock.Enabled = Switches.Stored("MoreModLogsClock") && !args.Contains("-loadSpeedNoMoreModLogsClock");
             // 0.17.0: fixes that work for every mod, each on its own switch.
@@ -104,6 +105,7 @@ namespace LoadSpeed
             FreeOldCity.Enabled = Switches.Stored("FreeOldCity") && !args.Contains("-loadSpeedNoFreeOldCity");
             OldCityLists.Enabled = Switches.Stored("OldCityLists") && !args.Contains("-loadSpeedNoOldCityLists");
             LoadCollections.Enabled = Switches.Stored("LoadCollections") && !args.Contains("-loadSpeedNoLoadCollections");
+            LoadCollections.ToTheEnd = Switches.Stored("CollectionsToTheEnd") && !args.Contains("-loadSpeedNoCollectionsToTheEnd");
             LoadCollections.Strict = Switches.Stored("StrictCollections") && !args.Contains("-loadSpeedNoStrictCollections");
             ReloadCollect.Enabled = Switches.Stored("ReloadCollect") && !args.Contains("-loadSpeedNoReloadCollect");
             OldCityLinks.Enabled = Switches.Stored("OldCityLinks") && ReloadCollect.Enabled && !args.Contains("-loadSpeedNoOldCityLinks");
@@ -157,6 +159,7 @@ namespace LoadSpeed
                 Install("planting previews built when first shown (enabled=" + LazyPlantingPreviews.Enabled + ")", null, () => LazyPlantingPreviews.Install(harmony));
                 Install("saves written as JSON without a second copy of the world (enabled=" + DirectSaveJson.Enabled + ")", null, () => DirectSaveJson.Install(harmony));
                 Install("queued saves written and compressed in the background (enabled=" + AsyncSave.Enabled + ")", null, () => { AsyncSave.Install(harmony); if (DirectSaveJson.Bench) AsyncSave.InstallCheck(harmony); });
+                Install("background saves with less throwaway data (enabled=" + LeanSave.Enabled + ")", null, () => LeanSave.Install(harmony));
                 Install("More Mod Logs timing clock without time-zone lookups (enabled=" + MoreModLogsClock.Enabled + ")", null, () => MoreModLogsClock.Install(harmony));
                 Install("T3MP event wrappers built once per event type (enabled=" + T3mpWrapperCache.Enabled + ")", null, () => T3mpWrapperCache.Install(harmony));
                 Install("TimberPhysics terrain colliders in chunks of 128 (enabled=" + TerrainColliderChunks.Enabled + ")", null, () => TerrainColliderChunks.Install(harmony));
@@ -201,6 +204,7 @@ namespace LoadSpeed
             Install("previous world's UI drained at load start, load end and before the heap give-back (enabled=" + FreeOldCity.Enabled + ")", null, () => FreeOldCity.Install(harmony));
             Install("previous city's objects dropped from other mods' lists at load start deep=" + OldCityLists.Deep + " statics=" + OldCityLists.Statics + " (enabled=" + OldCityLists.Enabled + ")", null, () => OldCityLists.Install(harmony));
             Install("fewer memory clean-ups during a load (budgetMB=" + LoadCollections.BudgetMB + " strict=" + LoadCollections.Strict + ") (enabled=" + LoadCollections.Enabled + ")", null, () => LoadCollections.Install(harmony));
+            Install("memory clean-ups held back until the last step of a load (enabled=" + (LoadCollections.Enabled && LoadCollections.ToTheEnd) + ")", null, () => { }); // part of LoadCollections.Install
             Install("previous city's memory collected before a reload starts (enabled=" + ReloadCollect.Enabled + ")", null, () => ReloadCollect.Install(harmony));
             Install("links between the previous city's parts cut before a reload starts (enabled=" + OldCityLinks.Enabled + ")", null, () => OldCityLinks.Install(harmony));
             Install("previous world's game services emptied after a reload when the world is still alive (enabled=" + EmptyOldCity.Enabled + ")", null, () => EmptyOldCity.Install(harmony));

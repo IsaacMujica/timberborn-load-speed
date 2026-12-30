@@ -83,6 +83,11 @@ namespace LoadSpeed
 
         private static void WriteBytes(byte[] bytes, Stream to) { using (to) to.Write(bytes, 0, bytes.Length); }
 
+        // One object per whole number, made once and used again. The game makes two new ones each time it stores a number.
+        // Only the main thread collects a save.
+        private static readonly object[] Boxes = new object[65536];
+        internal static object Box(int n) => (uint)n < (uint)Boxes.Length ? Boxes[n] ?? (Boxes[n] = n) : n;
+
         internal static bool Ready => Enabled && basicType != null;
 
         internal static void Write(object value, JsonWriter w)
@@ -102,11 +107,7 @@ namespace LoadSpeed
                     foreach (var item in items) Write(item, w);
                     w.WriteEndArray();
                     break;
-                case int[] numbers: // only from AsyncSave.SetArrayPrefix
-                    w.WriteStartArray();
-                    foreach (var n in numbers) w.WriteValue(n);
-                    w.WriteEndArray();
-                    break;
+                case LeanSave.World world: world.Write(w); break;
                 case Array a:
                     w.WriteStartArray();
                     foreach (var item in a) Write(item, w);

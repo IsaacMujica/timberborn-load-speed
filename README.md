@@ -9,8 +9,8 @@ Speed Load (formerly Load Speed) is a Timberborn mod that makes big saves load f
 ## What it does for players
 
 - Big saves load much faster: a save with 1,557 beavers and bots went from about 3 minutes to about 1 minute 20 seconds. Small saves gain less.
-- Loading uses less memory on big saves: 12 GB at most instead of 26 GB in that same city.
-- Saving freezes the game for a shorter time: usually 1.6 s instead of 3.3 s in that city. About one save in three still takes 4 to 5 s, because the game cleans its memory at that moment.
+- Loading uses less memory on big saves: 13 GB at most instead of 26 GB in that same city.
+- Saving freezes the game for a shorter time: usually about 1 s instead of 3 s in that city. About one save in three still takes 4 to 5 s, because the game cleans its memory at that moment.
 - The game doesn't freeze right after your town opens: the memory clean-up is done before you see it.
 - With T3MP installed, its loading bar stays visible while you wait.
 - With the X-Ray mod installed, the ground keeps its shadows after you leave X-Ray mode.
@@ -26,21 +26,25 @@ It is safe to add to or remove from an existing save, because it changes nothing
 
 ## How it works
 
-This describes version 0.23.2. All measurements were taken on one PC (Ryzen 7 7800X3D, 64 GB of RAM, RTX 4070 Ti SUPER), with Timberborn 1.1.2.9. Time is the wall time of T3MP's LoadAll step on fresh game starts. Your gain depends on the save: mostly on how many paths, power buildings, construction sites and plants it has.
+This describes version 0.24.2. All measurements were taken on one PC (Ryzen 7 7800X3D, 64 GB of RAM, RTX 4070 Ti SUPER), with Timberborn 1.1.2.9. Time is the wall time of T3MP's LoadAll step on fresh game starts. Your gain depends on the save: mostly on how many paths, power buildings, construction sites and plants it has.
 
 ### Newest measurements
 
-One large city, the first test save below, one fresh start per number. The PC has 64 GB, but except in the last row Speed Load was told to act as on a 32 GB PC. "Without" means that every fix was switched off.
+One large city, the first test save below, one fresh start per number. The PC has 64 GB, but except in the last two rows Speed Load was told to act as on a 32 GB PC. "Without" means that every fix was switched off.
 
 | | Without | With | Version |
 |---|---|---|---|
 | Load, clean-up included | 187.8 s | 77.3 s | 0.23.0 |
 | Load, clean-up included | 209.1 s | 82.8 s | 0.23.2 |
+| Load, clean-up included | 204.9 s | 69.6 s | 0.24.2 |
 | Highest memory during the load | 25.8 GB | 11.6 GB | 0.23.0 |
+| Highest memory during the load | not read | 12.7 GB | 0.24.2 |
 | Freeze when saving, middle of 7 saves | 3.3 s | 1.6 s | 0.23.2 |
+| Freeze when saving, middle of 7 saves | 3.2 s | 1.0 s | 0.24.2 |
 | Load on a PC with 48 GB or more, clean-up included | - | 69.9 s, with 15.4 GB | 0.23.0 |
+| Load on a PC with 48 GB or more, clean-up included | - | 60.9 s and 60.0 s, with 15.3 and 14.5 GB | 0.24.2 |
 
-In 3 of 9 saves with 0.23.2 the game cleaned its memory during the save, and the freeze was about 4 to 5 s. The game's own way had one such save in 7, which took 11.2 s. Memory is counted here in units of 1,000 MB.
+In 3 of 9 saves with 0.23.2 the game cleaned its memory during the save, and the freeze was 3.9 to 5.1 s. The game's own way had one such save in 7, which took 11.2 s. With 0.24.2 it was 2 of 7 saves, 4.4 and 4.6 s. The other mods were not the same for every version, so compare a row's two numbers, not the versions. Memory is counted here in units of 1,000 MB.
 
 ### Older measurements, fix by fix
 
@@ -86,7 +90,7 @@ The stock game rebuilds a power network node by node every time two networks joi
 Path model parts are found through an index instead of a search. Unused path variants are already hidden in the cached templates, so each path tile no longer switches dozens of objects off while loading. Checked against the stock search: 223,146 lookups, 0 mismatches.
 
 ### Construction sites
-Construction stages are already hidden in the cached templates.
+Construction stages are already hidden in the cached templates. Most sites were drawn grey until 0.24.2, which gives them their colours back.
 
 ### Colliders
 Colliders of building models that start hidden are already off in the cached templates. They are turned back on for previews. Enabled colliders (764,665) were equal with and without the fix.
@@ -122,7 +126,7 @@ These were added after 0.14.0 and don't depend on which mods you use:
 - Building parts that start hidden are left out of each copy and added when something shows them.
 
 ### Fewer memory clean-ups while loading
-The game stops for seconds each time it cleans up memory, and on a big save this can happen dozens of times in one load. While a save loads, Speed Load runs these clean-ups itself, after 1 to 2 GB of new memory, or sooner when the PC is low on memory. Since 0.17.17 it also holds back the clean-ups that the game starts even when they are paused, unless less than 1 GB of memory is free. In the table above, the first part saves about 19 s and costs about 1 GB of peak memory. Normal clean-ups come back when the load ends.
+The game stops for seconds each time it cleans up memory, and on a big save this can happen dozens of times in one load. While a save loads, Speed Load runs these clean-ups itself, after 1 to 2 GB of new memory, or sooner when the PC is low on memory. Since 0.17.17 it also holds back the clean-ups that the game starts even when they are paused, unless less than 1 GB of memory is free. In the table above, the first part saves about 19 s and costs about 1 GB of peak memory. Since 0.24.2 no clean-up runs near the end of a load, unless less than 3 GB of memory is free: the one at the end of the loading screen does the work once. Until then the game holds more throwaway data, so the highest memory of the load can be higher. Normal clean-ups come back after it.
 
 ### Less memory
 - **Made when needed:** joined shapes of levees, walls and covers built on Bobingabout's shape system, path and tubeway models, construction stages of finished buildings, status icons, train track signs and markers, and the map copy used for placement previews.
@@ -145,7 +149,7 @@ The first time the game opens a mod's file after a while, Windows can take a few
 The game and other mods can keep parts of the previous city in memory. Speed Load releases the previous city's interface and removes its objects from other mods' lists, objects and links. It also cuts the links between the old city's own parts, and cleans up its memory before the new city loads, so the new city can reuse it. This clean-up can take a few seconds. Part of the previous city can still stay until you close the game, so close the game first if memory is short.
 
 ### Saving
-Saves from the save box and queued autosaves are written in the background, so the game pauses only while it collects the world. Since 0.23.2 this makes far less throwaway data, so a memory clean-up falls into a save less often. The save contents are the same as the game's own.
+Saves from the save box and queued autosaves are written in the background, so the game pauses only while it collects the world. Since 0.23.2 this makes far less throwaway data, and 0.24.2 leaves out more of it. A clean-up can still fall into a save, and then the freeze is some seconds longer. The save contents are the same as the game's own.
 
 ### Loading bar
 With T3MP installed, Speed Load replaces T3MP's loading bar with one that stays visible when the game window is not focused, and sits under the Loading text instead of covering the tip.
@@ -192,7 +196,7 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 
 ## About
 
-- Version described: 0.23.2. The visible name changed from Load Speed to Speed Load; the mod id, the DLL and the folder kept their names. The version history is in the Workshop page's Change Notes.
+- Version described: 0.24.2. The visible name changed from Load Speed to Speed Load; the mod id, the DLL and the folder kept their names. The version history is in the Workshop page's Change Notes.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
 - Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.
